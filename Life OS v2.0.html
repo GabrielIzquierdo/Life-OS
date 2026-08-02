@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121319; --surface:#1B1D25; --surface-2:#22242E; --ink:#EDEDF2; --ink-soft:#8D909C;
+    --border:#2C2E39; --dash:#8B93F8; --dash-soft:#232544; --proj:#E3A24C; --proj-soft:#332715;
+    --gest:#4FC7A8; --gest-soft:#132D26; --danger:#F17171; --danger-soft:#3A1E20;
+    --radius:12px; --shadow:0 2px 6px rgba(0,0,0,.25), 0 10px 24px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; font-size:14px; line-height:1.5;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;}
+  :focus-visible{outline:2px solid var(--dash); outline-offset:2px;}
+  button, input, select, textarea{font-family:'Inter',sans-serif; color:var(--ink);}
+  ::-webkit-scrollbar{width:10px; height:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border); border-radius:6px;}
+  ::-webkit-scrollbar-thumb:hover{background:#3a3d4a;}
+
+  .app{display:flex; min-height:100vh;}
+  .sidebar{width:272px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--border); padding:24px 14px 14px; position:sticky; top:0; height:100vh; overflow-y:auto;}
+  .sidebar-brand{font-size:20px; font-weight:700; letter-spacing:-.01em; padding:0 8px;}
+  .sidebar-sub{font-size:11.5px; color:var(--ink-soft); margin:2px 0 18px; padding:0 8px;}
+
+  .nav-home{display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid transparent; background:transparent; font-size:14px; font-weight:700; color:var(--ink); cursor:pointer; margin-bottom:4px;}
+  .nav-home:hover{background:var(--surface-2);}
+  .nav-home.active{background:var(--dash-soft); color:var(--dash); border-color:rgba(139,147,248,.25);}
+  .nav-divider{height:1px; background:var(--border); margin:12px 8px 16px;}
+
+  .nav-group{margin-bottom:16px;}
+  .nav-group-title{font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; font-weight:700; color:var(--ink-soft); padding:0 10px; margin-bottom:6px;}
+  .nav-item{display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:7.5px 10px; border-radius:8px; border:none; background:transparent; font-size:13.3px; color:var(--ink); cursor:pointer; margin-bottom:2px;}
+  .nav-item:hover{background:var(--surface-2);}
+  .nav-item[data-group="dash"].active{background:var(--dash-soft); color:var(--dash); font-weight:600;}
+  .nav-item[data-group="proj"].active{background:var(--proj-soft); color:var(--proj); font-weight:600;}
+  .nav-item[data-group="gest"].active{background:var(--gest-soft); color:var(--gest); font-weight:600;}
+  .nav-item[data-group="custom"].active{background:var(--surface-2); color:var(--ink); font-weight:600; box-shadow:inset 3px 0 0 var(--dash);}
+  .nav-item-row{display:flex; align-items:center; gap:2px;}
+  .nav-item-row .nav-item{flex:1;}
+  .nav-item-del{background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:11px; padding:4px 6px; opacity:0; border-radius:6px;}
+  .nav-item-row:hover .nav-item-del{opacity:1;}
+  .nav-item-del:hover{color:var(--danger); background:var(--danger-soft);}
+
+  .add-page-toggle{width:100%; text-align:left; padding:8px 10px; border-radius:8px; border:1px dashed var(--border); background:transparent; color:var(--ink-soft); font-size:12.5px; cursor:pointer; margin-top:4px;}
+  .add-page-toggle:hover{border-color:var(--dash); color:var(--dash);}
+  .add-page-form{display:none; margin-top:8px; padding:10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);}
+  .add-page-form.open{display:block;}
+  .add-page-form label{display:block; font-size:10.5px; color:var(--ink-soft); margin:8px 0 3px; text-transform:uppercase; letter-spacing:.04em;}
+  .add-page-form label:first-child{margin-top:0;}
+  .add-page-form input[type=text], .add-page-form select{width:100%; padding:7px 8px; border-radius:7px; border:1px solid var(--border); background:var(--surface); font-size:12.5px;}
+  .add-page-form .btn-primary{width:100%; margin-top:10px; padding:8px; font-size:12.5px;}
+
+  .sidebar-footer{margin-top:18px; padding-top:12px; border-top:1px solid var(--border); font-size:10.8px; color:var(--ink-soft); display:flex; gap:6px; align-items:flex-start; padding-left:8px; padding-right:8px;}
+  .storage-banner{display:none; margin-top:8px; padding:8px 10px; background:var(--danger-soft); color:var(--danger); border-radius:8px; font-size:10.8px; gap:6px; align-items:flex-start; margin-left:8px; margin-right:8px;}
+  .backup-controls{display:flex; flex-direction:column; gap:6px; margin-top:12px; padding:0 8px;}
+  .backup-controls .btn-ghost{width:100%; text-align:center;}
+
+  .content{flex:1; padding:36px 42px 90px; max-width:1060px;}
+  .page{display:none;}
+  .page.active{display:block; animation:fadeIn .22s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  .page-header{margin-bottom:24px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px;}
+  .page-header h1{font-size:26px; margin:0 0 4px; display:flex; align-items:center; gap:10px;}
+  .page-header p{color:var(--ink-soft); margin:0; font-size:13.3px;}
+  .page-header-title-input{font-family:'Space Grotesk'; font-size:26px; font-weight:700; background:transparent; border:none; border-bottom:1px dashed transparent; padding:0; width:100%;}
+  .page-header-title-input:hover, .page-header-title-input:focus{border-bottom-color:var(--border); outline:none;}
+  .page-delete-btn{background:var(--surface-2); border:1px solid var(--border); color:var(--ink-soft); border-radius:8px; padding:7px 12px; font-size:12px; cursor:pointer; white-space:nowrap;}
+  .page-delete-btn:hover{color:var(--danger); border-color:var(--danger);}
+
+  .page-index{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:5;}
+  .page-index button{background:var(--surface); border:1px solid var(--border); color:var(--ink-soft); padding:7px 12px; border-radius:20px; font-size:12px; cursor:pointer;}
+  .page-index button:hover{color:var(--dash); border-color:var(--dash);}
+
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:19px 21px; margin-bottom:18px; box-shadow:var(--shadow); scroll-margin-top:60px;}
+  .card.accent-dash{border-left:3px solid var(--dash);}
+  .card.accent-proj{border-left:3px solid var(--proj);}
+  .card.accent-gest{border-left:3px solid var(--gest);}
+  .card.accent-danger{border-left:3px solid var(--danger);}
+  .card-title{font-size:15px; font-weight:600; margin:0 0 13px; display:flex; align-items:center; gap:8px; justify-content:space-between;}
+  .card-title-left{display:flex; align-items:center; gap:8px;}
+  .card-desc{font-size:12.3px; color:var(--ink-soft); margin:-8px 0 13px;}
+  .eh-tag{font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); background:var(--surface-2); padding:3px 8px; border-radius:6px;}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .eisenhower-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+
+  .empty-slot{border:1.5px dashed var(--border); border-radius:var(--radius); padding:42px 24px; text-align:center; color:var(--ink-soft); background:var(--surface);}
+  .empty-slot .icon{font-size:29px; margin-bottom:10px;}
+  .empty-slot .title{font-weight:600; color:var(--ink); margin-bottom:4px; font-size:14px;}
+  .empty-slot .desc{font-size:12.3px; max-width:380px; margin:0 auto;}
+  .empty-hint{color:var(--ink-soft); font-size:12.8px; font-style:italic; padding:6px 0;}
+
+  .info-note{background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:12.6px; color:var(--ink-soft); margin-bottom:16px;}
+  .info-note strong{color:var(--ink);}
+
+  .btn-add{margin-top:8px; padding:7.5px 13px; border-radius:8px; border:1px dashed var(--border); background:transparent; color:var(--ink-soft); font-size:12.3px; cursor:pointer;}
+  .btn-add:hover{border-color:var(--dash); color:var(--dash); background:var(--dash-soft);}
+  .btn-primary{padding:9px 16px; border-radius:8px; border:none; background:var(--dash); color:#14151d; font-size:12.8px; cursor:pointer; font-weight:700;}
+  .btn-primary:hover{opacity:.88;}
+  .btn-ghost{padding:6px 11px; border-radius:7px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink-soft); font-size:11.5px; cursor:pointer;}
+  .btn-ghost:hover{color:var(--ink); border-color:var(--dash);}
+
+  .add-row-inline{display:flex; gap:8px; margin-top:11px;}
+  .add-row-inline input{flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:12.8px; background:var(--surface-2);}
+  .add-row-inline input:focus{border-color:var(--dash); outline:none;}
+
+  .check-row{display:flex; align-items:center; justify-content:space-between; padding:7px 2px; border-bottom:1px solid var(--border); gap:6px; transition:opacity .18s, transform .18s;}
+  .check-row:last-child{border-bottom:none;}
+  .check-row.removing, tr.removing{opacity:0; transform:translateX(8px);}
+  .check-label{display:flex; align-items:center; gap:10px; flex:1; cursor:pointer; min-width:0;}
+  .check-label span{overflow-wrap:anywhere;}
+  .check-label input[type=checkbox]{width:17px; height:17px; accent-color:var(--dash); cursor:pointer; flex-shrink:0;}
+  .done-text{text-decoration:line-through; color:var(--ink-soft);}
+  .row-actions{display:flex; align-items:center; gap:2px; flex-shrink:0;}
+  .row-del, .note-btn{background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:12.5px; opacity:.4; transition:opacity .15s; padding:2px 6px;}
+  .row-del:hover{color:var(--danger); opacity:1;}
+  .note-btn:hover{color:var(--dash); opacity:1;}
+  .check-row:hover .row-del, .check-row:hover .note-btn, tr:hover .row-del, tr:hover .note-btn{opacity:.85;}
+
+  .journal-form textarea{width:100%; min-height:74px; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:13.2px; resize:vertical; margin-top:8px; background:var(--surface-2); overflow:hidden;}
+  .journal-form textarea:focus{border-color:var(--dash); outline:none;}
+  .journal-form-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .journal-form-row input[type=date]{padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:12.8px; background:var(--surface-2);}
+  .journal-draft-hint{font-size:11px; color:var(--ink-soft); margin-top:6px; font-style:italic;}
+  .journal-list{margin-top:16px;}
+  .journal-entry{padding:13px 0; border-bottom:1px solid var(--border); transition:opacity .18s, transform .18s;}
+  .journal-entry.removing{opacity:0; transform:translateX(8px);}
+  .journal-entry:last-child{border-bottom:none;}
+  .journal-entry-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;}
+  .journal-date{font-size:11.2px; font-weight:700; color:var(--dash); background:var(--dash-soft); padding:3px 9px; border-radius:6px;}
+  .journal-text{margin:0; font-size:13.2px; line-height:1.6; color:var(--ink); white-space:pre-wrap;}
+
+  .table-scroll{overflow-x:auto; margin:-4px -4px 0;}
+  .data-table{width:100%; border-collapse:collapse; font-size:12.8px; min-width:560px;}
+  .data-table th{text-align:left; font-size:10.2px; text-transform:uppercase; letter-spacing:.045em; color:var(--ink-soft); padding:8px 9px; border-bottom:2px solid var(--border); white-space:nowrap;}
+  .data-table td{padding:3px 4px; border-bottom:1px solid var(--border); vertical-align:middle;}
+  .data-table tbody tr{transition:opacity .18s, transform .18s;}
+  .data-table tbody tr:hover{background:rgba(255,255,255,.02);}
+  .cell-input{width:100%; border:1px solid transparent; background:transparent; padding:7px 7px; border-radius:6px; font-size:12.8px; color:var(--ink);}
+  .cell-input:hover{border-color:var(--border);}
+  .cell-input:focus{border-color:var(--dash); background:var(--surface-2); outline:none;}
+  .cell-number{max-width:95px;}
+  select.cell-input{cursor:pointer; background:var(--surface);}
+  select.cell-input option{background:var(--surface);}
+  .col-del, .col-note{width:26px;}
+  .col-check{width:66px; text-align:center;}
+  td.col-check{text-align:center;}
+  td.col-check input{width:17px; height:17px; accent-color:var(--gest); cursor:pointer;}
+  td.col-note, td.col-del{text-align:center;}
+  @media (max-width:600px){
+    .data-table thead{display:none;}
+    .data-table, .data-table tbody, .data-table tr, .data-table td{display:block; width:100%;}
+    .data-table{min-width:0;}
+    .data-table tr{margin-bottom:10px; border:1px solid var(--border); border-radius:8px; padding:4px; background:var(--surface-2);}
+    .data-table td{border-bottom:none; display:flex; align-items:center; gap:8px; padding:6px 6px;}
+    .data-table td::before{content:attr(data-label); font-size:9.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); width:84px; flex-shrink:0;}
+    .data-table td.col-note::before, .data-table td.col-del::before{content:'';width:0;}
+  }
+
+  .month-selectors{display:flex; gap:10px; margin-bottom:16px; align-items:center;}
+  .month-selectors select{padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); font-family:'Space Grotesk'; font-weight:600; font-size:13.5px; cursor:pointer;}
+  .habit-table th{text-align:center;}
+  .habit-table th:first-child{text-align:left;}
+  .habit-cell{text-align:center;}
+  .habit-cell input[type=checkbox]{width:18px; height:18px; accent-color:var(--dash); cursor:pointer;}
+  .day-cell{font-weight:700; text-align:left; color:var(--ink-soft); width:34px; padding-left:9px !important;}
+  .today-row{background:var(--dash-soft);}
+  .today-row .day-cell{color:var(--dash);}
+  .mit-input{max-width:52px; text-align:center;}
+  .habit-legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; font-size:11.3px; color:var(--ink-soft);}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:22px;}
+  .stat-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:15px 17px;}
+  .stat-card .stat-label{font-size:11.2px; color:var(--ink-soft); margin-bottom:4px; display:flex; align-items:center; gap:6px;}
+  .stat-card .stat-value{font-size:21px; font-weight:700;}
+  .stat-card.income{border-left:3px solid var(--gest);}
+  .stat-card.income .stat-value{color:var(--gest);}
+  .stat-card.expenses{border-left:3px solid var(--danger);}
+  .stat-card.expenses .stat-value{color:var(--danger);}
+  .stat-card.balance{border-left:3px solid var(--dash);}
+  .stat-value.negative{color:var(--danger);}
+
+  .budget-bar-row{display:flex; align-items:center; gap:10px; padding:8px 2px;}
+  .budget-bar-label{width:140px; font-size:12.3px; font-weight:500; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .progress-track{flex:1; height:10px; background:var(--surface-2); border-radius:6px; overflow:hidden; border:1px solid var(--border);}
+  .progress-fill{height:100%; background:var(--gest); border-radius:6px; transition:width .3s;}
+  .progress-fill.over{background:var(--danger);}
+  .budget-bar-pct{width:36px; text-align:right; font-size:11.3px; color:var(--ink-soft); flex-shrink:0;}
+
+  .home-hero{background:linear-gradient(135deg,var(--dash-soft),var(--surface)); border:1px solid var(--border); border-radius:16px; padding:32px; margin-bottom:24px;}
+  .home-hero .eyebrow{font-size:11.2px; text-transform:uppercase; letter-spacing:.08em; color:var(--dash); font-weight:700; margin-bottom:8px;}
+  .home-hero h1{font-size:28px; margin:0 0 6px;}
+  .home-hero .date{color:var(--ink-soft); font-size:13.2px;}
+
+  .overview-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:28px;}
+  .ov-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px;}
+  .ov-card .ov-icon{font-size:19px; margin-bottom:6px;}
+  .ov-card .ov-label{font-size:11px; color:var(--ink-soft); margin-bottom:3px;}
+  .ov-card .ov-value{font-size:19px; font-weight:700; font-family:'Space Grotesk';}
+  .ov-card.streak{border-left:3px solid var(--proj);}
+  .ov-card.progress{border-left:3px solid var(--dash);}
+  .ov-card.urgent{border-left:3px solid var(--danger);}
+  .ov-card.books{border-left:3px solid var(--gest);}
+  .ov-card.finance{border-left:3px solid var(--dash);}
+  .ov-card.workout{border-left:3px solid var(--proj);}
+
+  .module-section-title{font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); font-weight:700; margin:26px 0 12px;}
+  .module-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin-bottom:16px;}
+  .module-card.dash{border-top:3px solid var(--dash);}
+  .module-card.proj{border-top:3px solid var(--proj);}
+  .module-card.gest{border-top:3px solid var(--gest);}
+  .module-card-title{font-size:15.5px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px; text-transform:uppercase; letter-spacing:.03em;}
+  .module-links{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px;}
+  .module-link{background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:12px 14px; cursor:pointer; text-align:left; transition:transform .12s, border-color .12s; font-size:12.8px; color:var(--ink); display:flex; align-items:center; gap:8px;}
+  .module-link:hover{transform:translateY(-1px); border-color:var(--dash);}
+
+  .block{background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:12px; scroll-margin-top:60px;}
+  .block-toolbar-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .block-type-tag{font-size:9.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); background:var(--surface); border:1px solid var(--border); padding:2px 7px; border-radius:5px;}
+  .block-title-input{width:100%; font-weight:700; font-size:13.8px; background:transparent; border:none; border-bottom:1px dashed transparent; padding:2px 0 6px; margin-bottom:8px;}
+  .block-title-input:hover, .block-title-input:focus{border-bottom-color:var(--border); outline:none;}
+  .block-body-textarea{width:100%; min-height:150px; padding:10px 11px; border:1px solid var(--border); border-radius:8px; font-size:12.9px; line-height:1.55; resize:vertical; background:var(--surface); overflow:hidden;}
+  .block-body-textarea:focus{border-color:var(--dash); outline:none;}
+  .block-add-toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;}
+  .series-row{display:grid; grid-template-columns:70px 1fr 1fr 1fr 26px; gap:6px; align-items:center; margin-bottom:6px;}
+  .series-label{font-size:11.5px; color:var(--ink-soft); font-weight:600;}
+  .series-row input{padding:6px 7px; border:1px solid var(--border); border-radius:6px; font-size:12.3px; background:var(--surface);}
+
+  .subpage-overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:90; align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto;}
+  .subpage-overlay.show{display:flex;}
+  .subpage-modal{background:var(--bg); border:1px solid var(--border); border-radius:16px; width:100%; max-width:720px; box-shadow:var(--shadow); margin-bottom:40px;}
+  .subpage-modal-head{display:flex; align-items:center; gap:10px; padding:18px 20px; border-bottom:1px solid var(--border); flex-wrap:wrap; position:sticky; top:0; background:var(--bg); border-radius:16px 16px 0 0;}
+  .subpage-modal-icon{font-size:20px;}
+  .subpage-title-input{flex:1; min-width:140px; font-family:'Space Grotesk'; font-size:17px; font-weight:700; background:transparent; border:none; border-bottom:1px dashed transparent; padding:4px 0;}
+  .subpage-title-input:hover, .subpage-title-input:focus{border-bottom-color:var(--border); outline:none;}
+  .subpage-modal-head select{padding:7px 9px; border:1px solid var(--border); border-radius:7px; background:var(--surface-2); font-size:12px;}
+  .subpage-modal-body{padding:18px 20px 22px;}
+
+  .template-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; margin-top:16px;}
+  .template-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px;}
+  .template-card .tc-icon{font-size:22px; margin-bottom:8px;}
+  .template-card .tc-name{font-weight:700; font-size:14px; margin-bottom:2px;}
+  .template-card .tc-meta{font-size:11px; color:var(--ink-soft); margin-bottom:12px;}
+  .template-card .tc-actions{display:flex; gap:6px; flex-wrap:wrap;}
+
+  .mobile-topbar{display:none;}
+  .sidebar-close{display:none;}
+  @media (max-width:900px){
+    .content{padding:20px 16px 60px;}
+    .grid-2, .grid-3, .overview-stats, .stat-grid, .eisenhower-grid{grid-template-columns:1fr;}
+    .sidebar{position:fixed; left:-292px; top:0; width:272px; height:100vh; z-index:60; transition:left .25s ease; box-shadow:var(--shadow);}
+    .sidebar.open{left:0;}
+    .sidebar-close{display:block; position:absolute; top:14px; right:14px; background:none; border:none; font-size:18px; cursor:pointer; color:var(--ink-soft);}
+    .mobile-topbar{display:flex; align-items:center; gap:12px; padding:14px 18px; background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40;}
+    .mobile-topbar .brand{font-weight:700; font-size:16px;}
+    .backdrop{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:55;}
+    .backdrop.show{display:block;}
+    .series-row{grid-template-columns:56px 1fr 1fr 1fr 22px;}
+  }
+  .hamburger{background:none; border:none; font-size:20px; cursor:pointer; padding:4px; color:var(--ink);}
+
+  .save-toast{position:fixed; bottom:18px; right:18px; background:var(--surface); border:1px solid var(--border); color:var(--ink); padding:9px 14px; border-radius:9px; font-size:12.3px; box-shadow:var(--shadow); opacity:0; transform:translateY(6px); transition:opacity .18s, transform .18s; pointer-events:none; z-index:95; display:flex; align-items:center; gap:6px;}
+  .save-toast.show{opacity:1; transform:translateY(0);}
+  .save-toast.warn{border-color:var(--danger); color:var(--danger);}
+
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+
+<div class="mobile-topbar">
+  <button class="hamburger" data-action="open-sidebar" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <span class="brand">🧭 Life OS</span>
+</div>
+<div class="backdrop" id="backdrop" data-action="close-sidebar"></div>
+<div class="save-toast" id="save-toast" role="status" aria-live="polite">💾 Guardado</div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-close" data-action="close-sidebar" aria-label="Cerrar menú">✕</button>
+    <div class="sidebar-brand">🧭 Life OS</div>
+    <div class="sidebar-sub">Tu centro de control personal</div>
+
+    <button class="nav-home" data-action="nav" data-page="inicio">🏠 Inicio</button>
+    <button class="nav-home" data-action="nav" data-page="plantillas">🧩 Plantillas</button>
+    <div class="nav-divider"></div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">🧭 Rutina y Metas</div>
+      <button class="nav-item" data-group="dash" data-action="nav" data-page="objetivos">🎯 Metas</button>
+      <button class="nav-item" data-group="dash" data-action="nav" data-page="habitos">✅ Hábitos Diarios</button>
+      <button class="nav-item" data-group="dash" data-action="nav" data-page="libros">📚 Resúmenes de Libros</button>
+      <button class="nav-item" data-group="dash" data-action="nav" data-page="pendientes">📋 Pendientes (Eisenhower)</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">🧠 Desarrollo Personal</div>
+      <button class="nav-item" data-group="proj" data-action="nav" data-page="ejercicio">🏋️ Ejercicio</button>
+      <button class="nav-item" data-group="proj" data-action="nav" data-page="programacion">💻 Programación</button>
+      <button class="nav-item" data-group="proj" data-action="nav" data-page="venusian">🎨 Venusian Arts OS</button>
+      <button class="nav-item" data-group="proj" data-action="nav" data-page="frances">🇫🇷 Francés</button>
+      <button class="nav-item" data-group="proj" data-action="nav" data-page="boxeo">🥊 Boxeo</button>
+      <button class="nav-item" data-group="proj" data-action="nav" data-page="piano">🎹 Piano</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">🗂️ Gestión y Recursos</div>
+      <button class="nav-item" data-group="gest" data-action="nav" data-page="trabajo">💼 Trabajo</button>
+      <button class="nav-item" data-group="gest" data-action="nav" data-page="finanzas">💰 Finanzas</button>
+      <button class="nav-item" data-group="gest" data-action="nav" data-page="analisis">🔁 Análisis Semanal</button>
+      <button class="nav-item" data-group="gest" data-action="nav" data-page="segundocerebro">🧩 Segundo Cerebro</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">➕ Personalizadas</div>
+      <div id="nav-custom-group"></div>
+      <button class="add-page-toggle" data-action="toggle-add-page-form" aria-expanded="false">+ Añadir página</button>
+      <div class="add-page-form" id="add-page-form">
+        <label for="new-page-title">Título</label>
+        <input type="text" id="new-page-title" placeholder="Ej. Viajes, Recetas...">
+        <label for="new-page-icon">Icono</label>
+        <select id="new-page-icon">
+          <option value="🗂️">🗂️ Carpeta</option><option value="📌">📌 Pin</option><option value="🧠">🧠 Ideas</option>
+          <option value="🎯">🎯 Meta</option><option value="📅">📅 Calendario</option><option value="💡">💡 Idea</option>
+          <option value="🔧">🔧 Herramientas</option><option value="✈️">✈️ Viajes</option><option value="🍳">🍳 Cocina</option><option value="🐾">🐾 Mascotas</option>
+        </select>
+        <label for="new-page-type">Tipo de contenido</label>
+        <select id="new-page-type"><option value="tabla">Tabla</option><option value="checklist">Checklist</option><option value="diario">Diario</option></select>
+        <button class="btn-primary" data-action="add-custom-page">Crear página</button>
+      </div>
+    </div>
+
+    <div class="backup-controls">
+      <button class="btn-ghost" data-action="export-backup">⬇️ Exportar copia de seguridad</button>
+      <button class="btn-ghost" data-action="trigger-import">⬆️ Importar copia de seguridad</button>
+      <input type="file" id="import-file-input" accept="application/json" style="display:none;">
+    </div>
+
+    <div class="sidebar-footer">💾 Todo se guarda automáticamente en este navegador (localStorage).</div>
+    <div class="storage-banner" id="storage-banner">⚠️ Este navegador está bloqueando el guardado local. Tus cambios no se conservarán al recargar.</div>
+  </aside>
+
+  <main class="content">
+
+    <!-- ============ INICIO ============ -->
+    <section class="page active" id="page-inicio">
+      <div class="home-hero">
+        <div class="eyebrow">Bienvenido de vuelta</div>
+        <h1>Tu Life OS</h1>
+        <div class="date" id="home-date">Cargando fecha...</div>
+      </div>
+      <div class="overview-stats">
+        <div class="ov-card progress"><div class="ov-icon">✅</div><div class="ov-label">Progreso del mes (hábitos)</div><div class="ov-value" id="stat-month-progress">—</div></div>
+        <div class="ov-card streak"><div class="ov-icon">🎯</div><div class="ov-label">MIT's completados este mes</div><div class="ov-value" id="stat-mits">—</div></div>
+        <div class="ov-card urgent"><div class="ov-icon">🔴</div><div class="ov-label">Urgente e importante pendiente</div><div class="ov-value" id="stat-urgent">—</div></div>
+        <div class="ov-card books"><div class="ov-icon">🔥</div><div class="ov-label">Approaches (Venusian Arts)</div><div class="ov-value" id="stat-approaches">—</div></div>
+        <div class="ov-card finance"><div class="ov-icon">💰</div><div class="ov-label">Balance actual</div><div class="ov-value" id="stat-balance">—</div></div>
+        <div class="ov-card workout"><div class="ov-icon">🏋️</div><div class="ov-label">Último entrenamiento</div><div class="ov-value" id="stat-last-workout">—</div></div>
+      </div>
+
+      <div class="module-section-title">Este Inicio contiene tus 3 módulos</div>
+
+      <div class="module-card dash">
+        <div class="module-card-title">🧭 Rutina y Metas</div>
+        <div class="module-links">
+          <button class="module-link" data-action="nav" data-page="objetivos">🎯 Metas</button>
+          <button class="module-link" data-action="nav" data-page="habitos">✅ Hábitos</button>
+          <button class="module-link" data-action="nav" data-page="libros">📚 Libros</button>
+          <button class="module-link" data-action="nav" data-page="pendientes">📋 Pendientes</button>
+        </div>
+      </div>
+
+      <div class="module-card proj">
+        <div class="module-card-title">🧠 Desarrollo Personal</div>
+        <div class="module-links">
+          <button class="module-link" data-action="nav" data-page="ejercicio">🏋️ Ejercicio</button>
+          <button class="module-link" data-action="nav" data-page="programacion">💻 Programación</button>
+          <button class="module-link" data-action="nav" data-page="venusian">🎨 Venusian Arts OS</button>
+          <button class="module-link" data-action="nav" data-page="frances">🇫🇷 Francés</button>
+          <button class="module-link" data-action="nav" data-page="boxeo">🥊 Boxeo</button>
+          <button class="module-link" data-action="nav" data-page="piano">🎹 Piano</button>
+        </div>
+      </div>
+
+      <div class="module-card gest">
+        <div class="module-card-title">🗂️ Gestión y Recursos</div>
+        <div class="module-links">
+          <button class="module-link" data-action="nav" data-page="trabajo">💼 Trabajo</button>
+          <button class="module-link" data-action="nav" data-page="finanzas">💰 Finanzas</button>
+          <button class="module-link" data-action="nav" data-page="analisis">🔁 Análisis Semanal</button>
+          <button class="module-link" data-action="nav" data-page="segundocerebro">🧩 Segundo Cerebro</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PLANTILLAS ============ -->
+    <section class="page" id="page-plantillas">
+      <div class="page-header"><div><h1>🧩 Plantillas</h1><p>Crea, edita, duplica y elimina tus propias plantillas reutilizables — como en Notion. Aplícalas desde cualquier nota (📄) en toda la app.</p></div></div>
+      <div class="card">
+        <button class="add-page-toggle" style="width:auto;" data-action="toggle-new-template-form" aria-expanded="false">+ Nueva plantilla</button>
+        <div class="add-page-form" id="new-template-form">
+          <label for="new-template-name">Nombre</label>
+          <input type="text" id="new-template-name" placeholder="Ej. Plan de viaje">
+          <label for="new-template-icon">Icono</label>
+          <select id="new-template-icon">
+            <option value="📋">📋 Plantilla</option><option value="🗒️">🗒️ Notas</option><option value="🏋️">🏋️ Ejercicio</option>
+            <option value="📚">📚 Libro</option><option value="🔁">🔁 Revisión</option><option value="🛠️">🛠️ Sistema</option><option value="✨">✨ Otro</option>
+          </select>
+          <button class="btn-primary" data-action="create-template">Crear y editar</button>
+        </div>
+      </div>
+      <div class="template-grid" id="templates-grid"></div>
+    </section>
+
+    <!-- ============ METAS ============ -->
+    <section class="page" id="page-objetivos">
+      <div class="page-header"><div><h1>🎯 Metas</h1><p>Tus metas a largo plazo. Usa 🛠️ en cada meta para diseñar el Sistema que te lleve a lograrla.</p></div></div>
+      <div class="grid-3" id="goals-categories-grid"></div>
+    </section>
+
+    <!-- ============ HABITOS (incluye GJ + Affirmations) ============ -->
+    <section class="page" id="page-habitos">
+      <div class="page-header"><div><h1>✅ Hábitos Diarios</h1><p>Tracker mensual, más tu Diario de Gratitud y de Afirmaciones.</p></div></div>
+      <div class="page-index">
+        <button data-action="jump-to" data-target="hab-tracker">✅ Tracker</button>
+        <button data-action="jump-to" data-target="hab-gratitud">📝 Gratitud</button>
+        <button data-action="jump-to" data-target="hab-afirmaciones">💫 Afirmaciones</button>
+      </div>
+      <div class="card" id="hab-tracker">
+        <div class="month-selectors"><select id="habit-month-select"></select><select id="habit-year-select"></select></div>
+        <div id="habit-table-container"></div>
+        <div class="habit-legend"><span>🟪 Fila resaltada = hoy</span><span>MIT's = número de tareas más importantes completadas</span></div>
+      </div>
+      <div class="card accent-dash" id="hab-gratitud">
+        <div class="card-title">📝 Diario de Gratitud (GJ)</div>
+        <div class="journal-form">
+          <div class="journal-form-row"><input type="date" id="journal-gratitud-date"><button class="btn-primary" data-action="add-journal-entry" data-key="lifeos:journal:gratitud">Guardar entrada</button></div>
+          <textarea id="journal-gratitud-text" data-key="lifeos:journal:gratitud" data-autogrow="1" placeholder="Hoy agradezco..."></textarea>
+          <div class="journal-draft-hint">Tu borrador se guarda solo mientras escribes.</div>
+        </div>
+        <div class="journal-list" data-key="lifeos:journal:gratitud" id="journal-gratitud-list"></div>
+      </div>
+      <div class="card accent-dash" id="hab-afirmaciones">
+        <div class="card-title">💫 Diario de Afirmaciones</div>
+        <div class="journal-form">
+          <div class="journal-form-row"><input type="date" id="journal-afirmaciones-date"><button class="btn-primary" data-action="add-journal-entry" data-key="lifeos:journal:afirmaciones">Guardar entrada</button></div>
+          <textarea id="journal-afirmaciones-text" data-key="lifeos:journal:afirmaciones" data-autogrow="1" placeholder="Yo soy..."></textarea>
+          <div class="journal-draft-hint">Tu borrador se guarda solo mientras escribes.</div>
+        </div>
+        <div class="journal-list" data-key="lifeos:journal:afirmaciones" id="journal-afirmaciones-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ LIBROS ============ -->
+    <section class="page" id="page-libros">
+      <div class="page-header"><div><h1>📚 Resúmenes de Libros</h1><p>Tu progreso de lectura, migrado desde Notion. Abre 📄 en cada libro para su nota completa.</p></div></div>
+      <div class="card accent-dash"><div class="card-title">📖 Progreso</div><div id="table-libros"></div></div>
+    </section>
+
+    <!-- ============ PENDIENTES — MATRIZ DE EISENHOWER ============ -->
+    <section class="page" id="page-pendientes">
+      <div class="page-header"><div><h1>📋 Pendientes — Matriz de Eisenhower</h1><p>Organiza tus tareas por urgencia e importancia.</p></div></div>
+      <div class="eisenhower-grid">
+        <div class="card accent-danger"><div class="card-title"><span class="card-title-left">🔴 Urgente e Importante</span><span class="eh-tag">Hacer ahora</span></div>
+          <div id="todos-q1-list"></div>
+          <div class="add-row-inline"><input type="text" id="todos-q1-input" data-enter-action="add-check-item" data-key="lifeos:todos:q1" placeholder="Nueva tarea..."><button class="btn-add" data-action="add-check-item" data-key="lifeos:todos:q1">+ Agregar</button></div></div>
+        <div class="card accent-dash"><div class="card-title"><span class="card-title-left">🔵 Importante, no Urgente</span><span class="eh-tag">Planificar</span></div>
+          <div id="todos-q2-list"></div>
+          <div class="add-row-inline"><input type="text" id="todos-q2-input" data-enter-action="add-check-item" data-key="lifeos:todos:q2" placeholder="Nueva tarea..."><button class="btn-add" data-action="add-check-item" data-key="lifeos:todos:q2">+ Agregar</button></div></div>
+        <div class="card accent-proj"><div class="card-title"><span class="card-title-left">🟡 Urgente, no Importante</span><span class="eh-tag">Delegar</span></div>
+          <div id="todos-q3-list"></div>
+          <div class="add-row-inline"><input type="text" id="todos-q3-input" data-enter-action="add-check-item" data-key="lifeos:todos:q3" placeholder="Nueva tarea..."><button class="btn-add" data-action="add-check-item" data-key="lifeos:todos:q3">+ Agregar</button></div></div>
+        <div class="card"><div class="card-title"><span class="card-title-left">⚪ Ni Urgente ni Importante</span><span class="eh-tag">Backlog</span></div>
+          <div id="todos-q4-list"></div>
+          <div class="add-row-inline"><input type="text" id="todos-q4-input" data-enter-action="add-check-item" data-key="lifeos:todos:q4" placeholder="Nueva tarea..."><button class="btn-add" data-action="add-check-item" data-key="lifeos:todos:q4">+ Agregar</button></div></div>
+      </div>
+    </section>
+
+    <!-- ============ EJERCICIO ============ -->
+    <section class="page" id="page-ejercicio">
+      <div class="page-header"><div><h1>🏋️ Ejercicio</h1><p>Tu registro de entrenamiento. Abre 📄 en cada fila para su plantilla de día (Push/Pull/Quads/Hams).</p></div></div>
+      <div class="card accent-proj"><div class="card-title">🏋️ Registro</div><div id="table-ejercicio"></div></div>
+    </section>
+
+    <!-- ============ PROGRAMACION ============ -->
+    <section class="page" id="page-programacion">
+      <div class="page-header"><div><h1>💻 Programación</h1><p>Seguimiento de proyectos, recursos y temas por aprender.</p></div></div>
+      <div class="card accent-proj"><div class="card-title">🚀 Proyectos</div><div id="table-code-projects"></div></div>
+      <div class="card accent-proj"><div class="card-title">🔗 Repositorio de recursos</div><div id="table-code-resources"></div></div>
+      <div class="card accent-proj"><div class="card-title">📖 Temas por aprender</div><div id="code-topics-list"></div>
+        <div class="add-row-inline"><input type="text" id="code-topics-input" data-enter-action="add-check-item" data-key="lifeos:code:topics" placeholder="Nuevo tema..."><button class="btn-add" data-action="add-check-item" data-key="lifeos:code:topics">+ Agregar</button></div></div>
+    </section>
+
+    <!-- ============ VENUSIAN ARTS OS ============ -->
+    <section class="page" id="page-venusian">
+      <div class="page-header"><div><h1>🎨 Venusian Arts OS</h1><p>"May your lives be happy, healthy and horny." — Tom Torero</p></div></div>
+      <div class="page-index">
+        <button data-action="jump-to" data-target="ven-stats">🎰 Stats</button>
+        <button data-action="jump-to" data-target="ven-esquema">📌 Esquema General</button>
+        <button data-action="jump-to" data-target="ven-resumen">🧠 Resumen Ejecutivo</button>
+        <button data-action="jump-to" data-target="ven-reglas">🎲 Puntuación</button>
+        <button data-action="jump-to" data-target="ven-warmup">🔥 Warm Up</button>
+        <button data-action="jump-to" data-target="ven-registro">📋 Registro</button>
+      </div>
+
+      <div class="card accent-proj" id="ven-stats">
+        <div class="card-title">🎰 Stats <span class="eh-tag">Automatizado desde Registro ⬇️</span></div>
+        <div class="stat-grid" style="margin-bottom:0;">
+          <div class="stat-card balance"><div class="stat-label">🏅 Nivel actual</div><div class="stat-value" id="ven-stat-level" style="font-size:16px;">—</div></div>
+          <div class="stat-card income"><div class="stat-label">⭐ XP Total</div><div class="stat-value" id="ven-stat-xp">—</div></div>
+          <div class="stat-card"><div class="stat-label">🚪 Approaches</div><div class="stat-value" id="ven-stat-approaches">—</div></div>
+          <div class="stat-card"><div class="stat-label">🎣 Hook Points</div><div class="stat-value" id="ven-stat-hooks">—</div></div>
+          <div class="stat-card"><div class="stat-label">📞 Cierres</div><div class="stat-value" id="ven-stat-closes">—</div></div>
+        </div>
+      </div>
+
+      <div class="card accent-proj" id="ven-esquema"><div class="card-title">📌 0. Esquema General <span class="eh-tag">editable</span></div><div id="venusian-esquema-container" data-blocks-key="lifeos:venusian:esquema"></div></div>
+      <div class="card accent-proj" id="ven-resumen"><div class="card-title">🧠 1. Resumen Ejecutivo</div><div id="venusian-resumen-container" data-blocks-key="lifeos:venusian:resumen"></div></div>
+      <div class="card accent-proj" id="ven-reglas"><div class="card-title">🎲 2. Stats y Gamificación — Sistema de Puntuación</div><div id="venusian-reglas-container" data-blocks-key="lifeos:venusian:reglas"></div></div>
+      <div class="card accent-proj" id="ven-warmup"><div class="card-title">🔥 3. Warm Up (Calentamiento)</div><div id="venusian-warmup-container" data-blocks-key="lifeos:venusian:warmup"></div></div>
+
+      <div class="card accent-proj" id="ven-registro">
+        <div class="card-title">📋 4. Progreso (Registro)</div>
+        <div class="info-note">🚫 No ganas XP si realizas una acción de un bloque inferior al que trabajas. Úsalo para forzarte a subir de bloque.</div>
+        <div id="table-venusian-registro"></div>
+      </div>
+    </section>
+
+    <!-- ============ TRABAJO ============ -->
+    <section class="page" id="page-trabajo">
+      <div class="page-header"><div><h1>💼 Trabajo</h1><p>Plantilla base — no recibí datos previos, ajústala a tu gusto.</p></div></div>
+      <div class="card accent-gest"><div class="card-title">📌 Proyectos / Tareas</div><div id="table-trabajo-tareas"></div></div>
+      <div class="card accent-gest"><div class="card-title">🎯 Objetivos laborales</div><div id="trabajo-goals-list"></div>
+        <div class="add-row-inline"><input type="text" id="trabajo-goals-input" data-enter-action="add-check-item" data-key="lifeos:trabajo:goals" placeholder="Nuevo objetivo..."><button class="btn-add" data-action="add-check-item" data-key="lifeos:trabajo:goals">+ Agregar</button></div></div>
+      <div class="card accent-gest"><div class="card-title">🗒️ Notas y reuniones</div>
+        <div class="journal-form"><div class="journal-form-row"><input type="date" id="journal-trabajo-date"><button class="btn-primary" data-action="add-journal-entry" data-key="lifeos:trabajo:notas">Guardar entrada</button></div>
+          <textarea id="journal-trabajo-text" data-key="lifeos:trabajo:notas" data-autogrow="1" placeholder="Notas de la reunión / del día..."></textarea>
+          <div class="journal-draft-hint">Tu borrador se guarda solo mientras escribes.</div></div>
+        <div class="journal-list" data-key="lifeos:trabajo:notas" id="journal-trabajo-list"></div></div>
+    </section>
+
+    <!-- ============ FRANCES ============ -->
+    <section class="page" id="page-frances">
+      <div class="page-header"><div><h1>🇫🇷 Francés</h1><p>Vocabulario, gramática y recursos para tu aprendizaje.</p></div></div>
+      <div class="card accent-proj"><div class="card-title">🔤 Vocabulario</div><div id="table-french-vocab"></div></div>
+      <div class="card accent-proj"><div class="card-title">📐 Gramática / Notas</div><div id="notelist-french-grammar"></div><button class="btn-add" data-action="add-note-item" data-key="lifeos:french:grammar">+ Agregar tema</button></div>
+      <div class="card accent-proj"><div class="card-title">🔗 Recursos</div><div id="table-french-resources"></div></div>
+    </section>
+
+    <!-- ============ BOXEO ============ -->
+    <section class="page" id="page-boxeo">
+      <div class="page-header"><div><h1>🥊 Boxeo</h1><p>Planificador de drills y de la semana de entrenamiento.</p></div></div>
+      <div class="card accent-proj"><div class="card-title">🥋 Drills</div><div id="table-boxing-drills"></div></div>
+      <div class="card accent-proj"><div class="card-title">🗓️ Planificador semanal</div><div id="table-boxing-weekly"></div></div>
+    </section>
+
+    <!-- ============ PIANO ============ -->
+    <section class="page" id="page-piano">
+      <div class="page-header"><div><h1>🎹 Piano</h1><p>Ejercicios técnicos y canciones que quieres aprender.</p></div></div>
+      <div class="card accent-proj"><div class="card-title">🎼 Ejercicios técnicos</div><div id="table-piano-exercises"></div></div>
+      <div class="card accent-proj"><div class="card-title">🎵 Canciones a aprender</div><div id="table-piano-songs"></div></div>
+    </section>
+
+    <!-- ============ FINANZAS ============ -->
+    <section class="page" id="page-finanzas">
+      <div class="page-header"><div><h1>💰 Finanzas</h1><p>Control de ingresos, gastos y presupuesto.</p></div></div>
+      <div class="stat-grid">
+        <div class="stat-card income"><div class="stat-label">📥 Total ingresos</div><div class="stat-value" id="sum-income">0.00</div></div>
+        <div class="stat-card expenses"><div class="stat-label">📤 Total gastos</div><div class="stat-value" id="sum-expenses">0.00</div></div>
+        <div class="stat-card balance"><div class="stat-label">⚖️ Balance</div><div class="stat-value" id="sum-balance">0.00</div></div>
+      </div>
+      <div class="card accent-gest"><div class="card-title">📥 Ingresos</div><div id="table-finance-income"></div></div>
+      <div class="card accent-danger"><div class="card-title">📤 Gastos</div><div id="table-finance-expenses"></div></div>
+      <div class="card accent-dash"><div class="card-title">📊 Presupuesto mensual</div><div id="table-finance-budget"></div><div id="budget-bars" style="margin-top:14px;"></div></div>
+    </section>
+
+    <!-- ============ ANALISIS ============ -->
+    <section class="page" id="page-analisis">
+      <div class="page-header"><div><h1>🔁 Análisis y Mejora Semanal</h1><p>Historial migrado desde Notion. Abre 📄 en cada semana para tu plantilla completa de revisión.</p></div></div>
+      <div class="info-note"><strong>"Somos lo que hacemos repetidamente. La excelencia, entonces, no es un acto, sino un hábito."</strong> — Aristóteles</div>
+      <div class="card accent-gest"><div class="card-title">📅 Historial de revisiones</div><div id="table-analisis"></div></div>
+    </section>
+
+    <!-- ============ SEGUNDO CEREBRO ============ -->
+    <section class="page" id="page-segundocerebro">
+      <div class="page-header"><div><h1>🧩 Segundo Cerebro</h1><p>Artículos, videos, libros o ideas sueltas para consultar después.</p></div></div>
+      <div class="card accent-gest"><div class="card-title">⚡ Captura rápida</div>
+        <div class="journal-form-row" style="align-items:flex-start;">
+          <textarea id="quick-capture-input" data-autogrow="1" placeholder="Anota una idea suelta..." style="flex:1; min-height:44px; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:13.2px; background:var(--surface-2); overflow:hidden;"></textarea>
+          <button class="btn-primary" data-action="quick-capture-add">Guardar</button></div></div>
+      <div class="card accent-gest"><div class="card-title">🗃️ Todo lo guardado</div><div id="table-secondbrain-items"></div></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL DE SUBPÁGINA / PLANTILLA ============ -->
+<div class="subpage-overlay" id="subpage-overlay" role="dialog" aria-modal="true" aria-label="Editor de nota">
+  <div class="subpage-modal">
+    <div class="subpage-modal-head">
+      <span class="subpage-modal-icon" id="subpage-modal-icon">📄</span>
+      <input type="text" class="subpage-title-input" id="subpage-modal-title" placeholder="Título...">
+      <select id="subpage-template-select" aria-label="Elegir plantilla a aplicar"></select>
+      <button class="btn-add" id="subpage-apply-btn" data-action="apply-template">Aplicar plantilla</button>
+      <button class="page-delete-btn" data-action="close-subpage" aria-label="Cerrar nota">✕ Cerrar</button>
+    </div>
+    <div class="subpage-modal-body" id="subpage-modal-body" data-blocks-key=""></div>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   MÓDULO: Store — acceso a localStorage, debounce por campo, cuota
+   ===================================================================== */
+const Store = (function () {
+  let available = true;
+  try { const t='__lifeos_test__'; localStorage.setItem(t,'1'); localStorage.removeItem(t); } catch(e){ available=false; }
+
+  const timers = {}; // clave por campo único: storageKey + '::' + fieldId
+
+  function get(key, fallback) {
+    if (!available) return fallback;
+    try { const raw = localStorage.getItem(key); return raw !== null ? JSON.parse(raw) : fallback; }
+    catch(e) { return fallback; }
+  }
+  function set(key, value) {
+    if (!available) return false;
+    try { localStorage.setItem(key, JSON.stringify(value)); UI.toast('💾 Guardado'); return true; }
+    catch (e) {
+      if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+        UI.toast('⚠️ Sin espacio de almacenamiento — exporta una copia de seguridad y libera datos', true);
+        const banner = document.getElementById('storage-banner');
+        banner.textContent = '⚠️ localStorage alcanzó su límite (5MB). Exporta tu copia de seguridad y elimina datos viejos.';
+        banner.style.display = 'flex';
+      }
+      return false;
+    }
+  }
+  function setDebounced(fieldUid, key, value, delay) {
+    clearTimeout(timers[fieldUid]);
+    timers[fieldUid] = setTimeout(() => { set(key, value); delete timers[fieldUid]; }, delay || 350);
+  }
+  function flush(fieldUid, key, getValue) {
+    if (timers[fieldUid]) { clearTimeout(timers[fieldUid]); delete timers[fieldUid]; set(key, getValue()); }
+  }
+  function remove(key) { try { localStorage.removeItem(key); } catch(e){} }
+  function isAvailable() { return available; }
+
+  /* ---- NUEVO: cancela todos los debounces que contengan una subcadena de clave ---- */
+  function cancelForKey(keySubstring) {
+    Object.keys(timers).forEach(uid => {
+      if (uid.includes(keySubstring)) {
+        clearTimeout(timers[uid]);
+        delete timers[uid];
+      }
+    });
+  }
+
+  return { get, set, setDebounced, flush, remove, isAvailable, cancelForKey };
+})();
+
+/* =====================================================================
+   MÓDULO: UI — helpers generales, toasts, navegación, sidebar
+   ===================================================================== */
+const UI = (function () {
+  let toastTimer;
+  function toast(msg, warn) {
+    const el = document.getElementById('save-toast'); if (!el) return;
+    el.textContent = msg; el.classList.toggle('warn', !!warn);
+    el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 1400);
+  }
+  function uid() { return 'id-' + Math.random().toString(36).slice(2,10); }
+  function safeId(str) { return String(str).replace(/[^a-zA-Z0-9_-]/g,'_'); }
+  function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+  function todayISO() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function formatDateEs(iso) { if (!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+  function formatNum(n) { return (n||0).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function autogrow(el) { if (!el) return; el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
+  function removeAnimated(el, after) {
+    if (!el) { if (after) after(); return; }
+    el.classList.add('removing');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); if (after) after(); }, 180);
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const target = document.getElementById('page-'+id); if (target) target.classList.add('active');
+    document.querySelectorAll('.nav-item, .nav-home').forEach(n=>n.classList.remove('active'));
+    const navItem = document.querySelector(`[data-action="nav"][data-page="${id}"]`); if (navItem && (navItem.classList.contains('nav-item')||navItem.classList.contains('nav-home'))) navItem.classList.add('active');
+    else { const alt = document.querySelector(`.nav-item[data-page="${id}"], .nav-home[data-page="${id}"]`); if (alt) alt.classList.add('active'); }
+    toggleSidebar(false); window.scrollTo(0,0);
+    if (id === 'inicio') Overview.render();
+    if (id === 'venusian') Venusian.mount();
+    if (id === 'plantillas') Templates.renderGallery();
+  }
+  function toggleSidebar(open) {
+    document.getElementById('sidebar').classList.toggle('open', open);
+    document.getElementById('backdrop').classList.toggle('show', open);
+    document.querySelector('.hamburger').setAttribute('aria-expanded', open ? 'true':'false');
+  }
+  function jumpTo(anchorId) {
+    const el = document.getElementById(anchorId);
+    if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function renderHomeDate() {
+    const d = new Date();
+    const formatted = d.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    document.getElementById('home-date').textContent = formatted.charAt(0).toUpperCase()+formatted.slice(1);
+  }
+  return { toast, uid, safeId, escapeHtml, todayISO, formatDateEs, formatNum, autogrow, removeAnimated, showPage, toggleSidebar, jumpTo, renderHomeDate };
+})();
+
+/* =====================================================================
+   MÓDULO: Checklist
+   ===================================================================== */
+const Checklist = (function () {
+  const registry = {}; // key -> {containerId, inputId, emptyText, noteIcon, tpl}
+
+  function register(key, containerId, inputId, emptyText, noteIcon, suggestedTemplateId) {
+    registry[key] = { containerId, inputId, emptyText, noteIcon: noteIcon||'📄', tpl: suggestedTemplateId||null };
+    render(key);
+  }
+  function items(key) { return Store.get(key, []); }
+  function render(key) {
+    const cfg = registry[key]; if (!cfg) return;
+    const el = document.getElementById(cfg.containerId); if (!el) return;
+    const list = items(key);
+    if (!list.length) { el.innerHTML = `<p class="empty-hint">${cfg.emptyText}</p>`; return; }
+    el.innerHTML = list.map(it => `
+      <div class="check-row" data-key="${key}" data-id="${it.id}">
+        <label class="check-label">
+          <input type="checkbox" data-action="toggle-check" ${it.done?'checked':''}>
+          <span class="${it.done?'done-text':''}">${UI.escapeHtml(it.text)}</span>
+        </label>
+        <div class="row-actions">
+          <button class="note-btn" data-action="open-subpage" data-note-key="lifeos:sp:${key}:${it.id}" data-note-title="${UI.escapeHtml(it.text||'Nota')}" data-note-icon="${cfg.noteIcon}" data-tpl="${cfg.tpl||''}" aria-label="Abrir nota">${cfg.noteIcon}</button>
+          <button class="row-del" data-action="delete-check-item" aria-label="Eliminar tarea">✕</button>
+        </div>
+      </div>`).join('');
+  }
+  function add(key) {
+    const cfg = registry[key]; if (!cfg) return;
+    const input = document.getElementById(cfg.inputId); const text = input.value.trim(); if (!text) return;
+    const list = items(key); list.push({id: UI.uid(), text, done:false}); Store.set(key, list);
+    input.value=''; render(key);
+  }
+  function toggle(key, id, done) {
+    const list = items(key); const it = list.find(i=>i.id===id); if (it) { it.done = done; Store.set(key, list); render(key); }
+  }
+  function del(key, id, rowEl) {
+    Store.cancelForKey(key); // ← FIX: evita que un debounce posterior sobrescriba la eliminación
+    UI.removeAnimated(rowEl, () => { const list = items(key).filter(i=>i.id!==id); Store.set(key, list); render(key); });
+  }
+  return { register, items, render, add, toggle, del };
+})();
+
+/* =====================================================================
+   MÓDULO: Journal
+   ===================================================================== */
+const Journal = (function () {
+  const registry = {};
+  function register(key, containerId, dateInputId, textInputId, emptyText) {
+    registry[key] = { containerId, dateInputId, textInputId, emptyText };
+    render(key);
+    const draft = Store.get(key+':draft',''); if (draft) { const ta = document.getElementById(textInputId); ta.value = draft; UI.autogrow(ta); }
+  }
+  function entries(key) { return Store.get(key, []); }
+  function render(key) {
+    const cfg = registry[key]; if (!cfg) return;
+    const el = document.getElementById(cfg.containerId); if (!el) return;
+    const list = entries(key);
+    if (!list.length) { el.innerHTML = `<p class="empty-hint">${cfg.emptyText}</p>`; return; }
+    const sorted = [...list].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    el.innerHTML = sorted.map(e => `
+      <div class="journal-entry" data-key="${key}" data-id="${e.id}">
+        <div class="journal-entry-head"><span class="journal-date">📅 ${UI.formatDateEs(e.date)}</span>
+          <button class="row-del" data-action="delete-journal-entry" aria-label="Eliminar entrada">✕</button></div>
+        <p class="journal-text">${UI.escapeHtml(e.text)}</p>
+      </div>`).join('');
+  }
+  function add(key) {
+    const cfg = registry[key]; if (!cfg) return;
+    const dateEl = document.getElementById(cfg.dateInputId); const textEl = document.getElementById(cfg.textInputId);
+    const text = textEl.value.trim(); if (!text) return;
+    const date = dateEl.value || UI.todayISO();
+    const list = entries(key); list.push({id: UI.uid(), date, text}); Store.set(key, list);
+    textEl.value=''; UI.autogrow(textEl); Store.set(key+':draft',''); render(key);
+  }
+  function del(key, id, rowEl) {
+    Store.cancelForKey(key); // ← FIX
+    UI.removeAnimated(rowEl, () => { const list = entries(key).filter(e=>e.id!==id); Store.set(key, list); render(key); });
+  }
+  function saveDraft(key, textEl) { Store.setDebounced(key+':draft', key+':draft', textEl.value, 300); }
+  return { register, entries, render, add, del, saveDraft };
+})();
+
+/* =====================================================================
+   MÓDULO: NoteList (Francés — gramática)
+   ===================================================================== */
+const NoteList = (function () {
+  const registry = {};
+  function register(key, containerId, emptyText, defaultItems) {
+    registry[key] = { containerId, emptyText };
+    if (Store.get(key, null) === null) Store.set(key, defaultItems || []);
+    render(key);
+  }
+  function items(key) { return Store.get(key, []); }
+  function render(key) {
+    const cfg = registry[key]; if (!cfg) return;
+    const el = document.getElementById(cfg.containerId); if (!el) return;
+    const list = items(key);
+    if (!list.length) { el.innerHTML = `<p class="empty-hint">${cfg.emptyText}</p>`; return; }
+    el.innerHTML = list.map(it => `
+      <details class="note-toggle" data-key="${key}" data-id="${it.id}" style="border:1px solid var(--border); border-radius:9px; margin-bottom:10px; overflow:hidden;">
+        <summary style="list-style:none; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; cursor:pointer; background:var(--surface-2);">
+          <input type="text" data-action="update-note-title" value="${UI.escapeHtml(it.title)}" placeholder="Título del tema..." style="border:none; background:transparent; font-weight:600; font-size:13.3px; flex:1; padding:4px; color:var(--ink);">
+          <button class="row-del" style="opacity:1" data-action="delete-note-item" aria-label="Eliminar tema">✕</button>
+        </summary>
+        <textarea class="block-body-textarea" data-action="update-note-content" data-autogrow="1" style="border:none; border-top:1px solid var(--border); border-radius:0;" placeholder="Escribe aquí tus notas...">${UI.escapeHtml(it.content)}</textarea>
+      </details>`).join('');
+    el.querySelectorAll('textarea[data-autogrow]').forEach(UI.autogrow);
+  }
+  function add(key) { const list = items(key); list.push({id:UI.uid(), title:'', content:''}); Store.set(key, list); render(key); }
+  function updateTitle(key, id, value) { const list = items(key); const it = list.find(i=>i.id===id); if (it){ it.title=value; Store.set(key, list); } }
+  function updateContentLive(key, id, value) { const list = items(key); const it = list.find(i=>i.id===id); if (it){ it.content=value; Store.setDebounced(key+'::'+id, key, list, 300); } }
+  function del(key, id, rowEl) {
+    Store.cancelForKey(key); // ← FIX
+    UI.removeAnimated(rowEl, () => { const list = items(key).filter(i=>i.id!==id); Store.set(key, list); render(key); });
+  }
+  return { register, items, render, add, updateTitle, updateContentLive, del };
+})();
+
+/* =====================================================================
+   MÓDULO: DataTable
+   ===================================================================== */
+const DataTable = (function () {
+  const registry = {}; // key -> {containerId, columns, emptyText, onChange, noteIcon, getSuggestedTemplate}
+
+  function register(key, containerId, columns, emptyText, defaultRows, onChange, noteIcon, getSuggestedTemplate) {
+    registry[key] = { containerId, columns, emptyText, onChange, noteIcon: noteIcon||'📄', getSuggestedTemplate: getSuggestedTemplate||null };
+    if (Store.get(key, null) === null) Store.set(key, defaultRows || []);
+    render(key);
+    if (onChange) onChange();
+  }
+  function rows(key) { return Store.get(key, []); }
+  function render(key) {
+    const cfg = registry[key]; if (!cfg) return;
+    const el = document.getElementById(cfg.containerId); if (!el) return;
+    const cols = cfg.columns;
+    let html = '<div class="table-scroll"><table class="data-table"><thead><tr>';
+    cols.forEach(c => html += `<th${c.type==='checkbox' ? ' class="col-check"' : ''}>${c.label}</th>`);
+    html += '<th class="col-note"></th><th class="col-del"></th></tr></thead><tbody>';
+    const list = rows(key);
+    if (!list.length) { html += `<tr><td colspan="${cols.length+2}"><p class="empty-hint">${cfg.emptyText}</p></td></tr>`; }
+    else {
+      list.forEach(row => {
+        html += `<tr data-key="${key}" data-id="${row.id}">`;
+        cols.forEach(c => {
+          const val = row[c.key] ?? '';
+          html += `<td data-label="${UI.escapeHtml(c.label)}"${c.type==='checkbox' ? ' class="col-check"' : ''}>${renderCell(c, val)}</td>`;
+        });
+        const titleCol = cols.find(c=>c.type==='text'); const defaultTitle = titleCol ? (row[titleCol.key]||'Nota') : 'Nota';
+        const suggested = cfg.getSuggestedTemplate ? (cfg.getSuggestedTemplate(row)||'') : '';
+        html += `<td class="col-note"><button class="note-btn" data-action="open-subpage" data-note-key="lifeos:sp:${key}:${row.id}" data-note-title="${UI.escapeHtml(defaultTitle)}" data-note-icon="${cfg.noteIcon}" data-tpl="${suggested}" aria-label="Abrir nota">${cfg.noteIcon}</button></td>`;
+        html += `<td class="col-del"><button class="row-del" data-action="delete-table-row" aria-label="Eliminar fila">✕</button></td></tr>`;
+      });
+    }
+    html += '</tbody></table></div>';
+    html += `<button class="btn-add" data-action="add-table-row" data-key="${key}">+ Agregar fila</button>`;
+    el.innerHTML = html;
+  }
+  function renderCell(col, val) {
+    const df = `data-field="${col.key}"`;
+    switch (col.type) {
+      case 'select': return `<select class="cell-input" ${df} data-action="update-cell">` + col.options.map(o=>`<option value="${o}" ${o===val?'selected':''}>${o}</option>`).join('') + `</select>`;
+      case 'checkbox': return `<input type="checkbox" ${df} data-action="update-cell-checkbox" ${val?'checked':''}>`;
+      case 'number': return `<input type="number" class="cell-input cell-number" ${df} data-action="update-cell-live" value="${val}">`;
+      case 'date': return `<input type="date" class="cell-input" ${df} data-action="update-cell" value="${val}">`;
+      case 'link': return `<input type="url" class="cell-input" ${df} data-action="update-cell-live" placeholder="https://..." value="${UI.escapeHtml(val)}">`;
+      default: return `<input type="text" class="cell-input" ${df} data-action="update-cell-live" value="${UI.escapeHtml(val)}">`;
+    }
+  }
+  function addRow(key) {
+    const cfg = registry[key]; const list = rows(key); const row = {id: UI.uid()};
+    cfg.columns.forEach(c => row[c.key] = c.type==='checkbox' ? false : '');
+    list.push(row); Store.set(key, list); render(key); if (cfg.onChange) cfg.onChange();
+  }
+  function deleteRow(key, id, rowEl) {
+    const cfg = registry[key];
+    Store.cancelForKey(key); // ← FIX
+    UI.removeAnimated(rowEl, () => { const list = rows(key).filter(r=>r.id!==id); Store.set(key, list); render(key); if (cfg.onChange) cfg.onChange(); });
+  }
+  function updateCell(key, id, field, value) {
+    const cfg = registry[key]; const list = rows(key); const row = list.find(r=>r.id===id);
+    if (row) { row[field] = value; Store.set(key, list); if (cfg.onChange) cfg.onChange(); }
+  }
+  function updateCellLive(key, id, field, value) {
+    const cfg = registry[key]; const list = rows(key); const row = list.find(r=>r.id===id);
+    if (row) { row[field] = value; Store.setDebounced(key+'::'+id+'::'+field, key, list, 350); if (cfg.onChange) cfg.onChange(); }
+  }
+  return { register, rows, render, addRow, deleteRow, updateCell, updateCellLive };
+})();
+
+/* =====================================================================
+   MÓDULO: Habits (tracker mensual)
+   ===================================================================== */
+const Habits = (function () {
+  const HABITS = ['meditacion','gj','god','bed','read','affirmations','skills'];
+  const LABELS = {meditacion:'Meditación', gj:'GJ', god:'God', bed:'Bed', read:'Read', affirmations:'Affirmations', skills:'Skills'};
+  const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  let current;
+
+  function keyFor(year, month) { return `lifeos:habits:${year}-${String(month+1).padStart(2,'0')}`; }
+  function init() {
+    const now = new Date(); current = {year: now.getFullYear(), month: now.getMonth()};
+    populateSelectors(); render();
+  }
+  function populateSelectors() {
+    const monthSel = document.getElementById('habit-month-select');
+    monthSel.innerHTML = MONTHS_ES.map((m,i)=>`<option value="${i}" ${i===current.month?'selected':''}>${m}</option>`).join('');
+    const yearSel = document.getElementById('habit-year-select'); const nowY = new Date().getFullYear(); const years=[];
+    for (let y=nowY-2; y<=nowY+3; y++) years.push(y);
+    yearSel.innerHTML = years.map(y=>`<option value="${y}" ${y===current.year?'selected':''}>${y}</option>`).join('');
+  }
+  function setMonth(m) { current.month = parseInt(m); render(); }
+  function setYear(y) { current.year = parseInt(y); render(); }
+  function daysInMonth(year, month) { return new Date(year, month+1, 0).getDate(); }
+  function render() {
+    const key = keyFor(current.year, current.month); const data = Store.get(key, {});
+    const nDays = daysInMonth(current.year, current.month); const todayStr = UI.todayISO();
+    let html = '<div class="table-scroll"><table class="data-table habit-table"><thead><tr><th>Día</th>';
+    HABITS.forEach(h => html += `<th>${LABELS[h]}</th>`); html += "<th>MIT's</th></tr></thead><tbody>";
+    for (let d=1; d<=nDays; d++) {
+      const dISO = `${current.year}-${String(current.month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isToday = dISO === todayStr; const dayData = data[d] || {};
+      html += `<tr class="${isToday?'today-row':''}" data-day="${d}"><td class="day-cell">${d}</td>`;
+      HABITS.forEach(h => { const checked = !!dayData[h];
+        html += `<td class="habit-cell"><input type="checkbox" data-action="toggle-habit" data-habit="${h}" ${checked?'checked':''}></td>`; });
+      const mitVal = dayData.mits===undefined||dayData.mits===null ? '' : dayData.mits;
+      html += `<td class="habit-cell"><input type="number" min="0" class="cell-input cell-number mit-input" data-action="set-mit" value="${mitVal}"></td></tr>`;
+    }
+    html += '</tbody></table></div>'; document.getElementById('habit-table-container').innerHTML = html;
+  }
+  function toggle(day, habit, checked) {
+    const key = keyFor(current.year, current.month); const data = Store.get(key, {});
+    if (!data[day]) data[day] = {}; data[day][habit] = checked; Store.set(key, data);
+  }
+  function setMit(day, value, live) {
+    const key = keyFor(current.year, current.month); const data = Store.get(key, {});
+    if (!data[day]) data[day] = {};
+    // FIX: evita NaN
+    const parsed = (value === '' || isNaN(parseInt(value))) ? '' : parseInt(value);
+    data[day].mits = parsed;
+    if (live) Store.setDebounced('mit::'+key+'::'+day, key, data, 350); else Store.set(key, data);
+  }
+  function keyForToday() { const now = new Date(); return keyFor(now.getFullYear(), now.getMonth()); }
+  return { HABITS, init, setMonth, setYear, toggle, setMit, keyFor, keyForToday };
+})();
+
+/* =====================================================================
+   MÓDULO: Finance
+   ===================================================================== */
+const Finance = (function () {
+  function summary() {
+    const income = DataTable.rows('lifeos:finance:income').reduce((s,r)=>s+(parseFloat(r.monto)||0),0);
+    const expenses = DataTable.rows('lifeos:finance:expenses').reduce((s,r)=>s+(parseFloat(r.monto)||0),0);
+    return { income, expenses, balance: income-expenses };
+  }
+  function renderSummary() {
+    const s = summary();
+    const incEl=document.getElementById('sum-income'), expEl=document.getElementById('sum-expenses'), balEl=document.getElementById('sum-balance');
+    if (incEl) incEl.textContent = UI.formatNum(s.income); if (expEl) expEl.textContent = UI.formatNum(s.expenses);
+    if (balEl) { balEl.textContent = UI.formatNum(s.balance); balEl.classList.toggle('negative', s.balance<0); }
+  }
+  function renderBudgetBars() {
+    const list = DataTable.rows('lifeos:finance:budget'); const el = document.getElementById('budget-bars'); if (!el) return;
+    if (!list.length) { el.innerHTML=''; return; }
+    el.innerHTML = list.map(r => {
+      const presu=parseFloat(r.presupuestado)||0, gastado=parseFloat(r.gastado)||0;
+      const pct = presu>0 ? Math.min(100, Math.round(gastado/presu*100)) : 0; const over = presu>0 && gastado>presu;
+      return `<div class="budget-bar-row"><span class="budget-bar-label">${UI.escapeHtml(r.categoria||'Sin nombre')}</span>
+        <div class="progress-track"><div class="progress-fill ${over?'over':''}" style="width:${pct}%"></div></div>
+        <span class="budget-bar-pct">${pct}%</span></div>`;
+    }).join('');
+  }
+  return { summary, renderSummary, renderBudgetBars };
+})();
+
+/* =====================================================================
+   MÓDULO: Blocks — bloques de texto/checklist/series (subpáginas y plantillas)
+   ===================================================================== */
+const Blocks = (function () {
+  function emptyPageObj(title, icon) { return {title: title||'', icon: icon||'📄', blocks: []}; }
+  function tBlock(title, body, placeholder) { return {id:UI.uid(), type:'texto', title, body: body||'', placeholder: placeholder||''}; }
+  function cBlock(title, texts) { return {id:UI.uid(), type:'checklist', title, items: (texts||[]).map(t=>({id:UI.uid(), text:t, done:false}))}; }
+  function sBlock(title) { return {id:UI.uid(), type:'series', title, sets:[{id:UI.uid(),peso:'',reps:'',rir:''},{id:UI.uid(),peso:'',reps:'',rir:''}], nota:''}; }
+
+  function mount(containerId, storageKey, defaults) {
+    const el = document.getElementById(containerId); if (!el) return;
+    el.dataset.blocksKey = storageKey;
+    if (Store.get(storageKey, null) === null) Store.set(storageKey, emptyPageObj(defaults && defaults.title, defaults && defaults.icon));
+    refresh(containerId);
+  }
+  function refresh(containerId) {
+    const el = document.getElementById(containerId); if (!el) return;
+    const key = el.dataset.blocksKey; const obj = Store.get(key, emptyPageObj());
+    el.innerHTML = html(key, obj);
+    el.querySelectorAll('textarea[data-autogrow]').forEach(UI.autogrow);
+  }
+  function html(parentKey, obj) {
+    let out = (obj.blocks||[]).map(b => blockHtml(parentKey, b)).join('');
+    out += `<div class="block-add-toolbar">
+      <button class="btn-add" data-action="add-block" data-block-type="texto">+ Texto</button>
+      <button class="btn-add" data-action="add-block" data-block-type="checklist">+ Checklist</button>
+      <button class="btn-add" data-action="add-block" data-block-type="series">+ Series (ejercicio)</button>
+    </div>`;
+    return out;
+  }
+  function blockHtml(parentKey, b) {
+    const typeLabels = {texto:'Texto', checklist:'Checklist', series:'Series'};
+    let body = '';
+    if (b.type === 'texto') {
+      body = `<textarea class="block-body-textarea" data-action="update-block-field" data-field="body" data-autogrow="1" placeholder="${UI.escapeHtml(b.placeholder||'')}">${UI.escapeHtml(b.body||'')}</textarea>`;
+    } else if (b.type === 'checklist') {
+      const list = b.items||[];
+      body = `<div class="block-checklist">` + list.map(it => `
+        <div class="check-row" data-item-id="${it.id}">
+          <label class="check-label"><input type="checkbox" data-action="toggle-block-item" ${it.done?'checked':''}><span class="${it.done?'done-text':''}">${UI.escapeHtml(it.text)}</span></label>
+          <div class="row-actions">
+            <button class="note-btn" data-action="open-subpage" data-note-key="lifeos:sp:${parentKey}:${b.id}:${it.id}" data-note-title="${UI.escapeHtml(it.text||'Nota')}" data-note-icon="📄" data-tpl="" aria-label="Abrir nota">📄</button>
+            <button class="row-del" data-action="delete-block-item" aria-label="Eliminar elemento">✕</button>
+          </div>
+        </div>`).join('') +
+        `<div class="add-row-inline"><input data-block-item-input="1" placeholder="Nuevo elemento..."><button class="btn-add" data-action="add-block-item">+ Agregar</button></div></div>`;
+    } else if (b.type === 'series') {
+      const sets = b.sets||[];
+      body = `<div class="block-series">` + sets.map((s,i) => `
+        <div class="series-row" data-set-id="${s.id}"><span class="series-label">Serie ${i+1}</span>
+          <input type="number" placeholder="Peso kg" data-action="update-block-set" data-field="peso" value="${s.peso||''}">
+          <input type="text" placeholder="Reps" data-action="update-block-set" data-field="reps" value="${s.reps||''}">
+          <input type="text" placeholder="RIR" data-action="update-block-set" data-field="rir" value="${s.rir||''}">
+          <button class="row-del" data-action="delete-block-set" aria-label="Eliminar serie">✕</button>
+        </div>`).join('') +
+        `<button class="btn-add" data-action="add-block-set">+ Agregar serie</button>
+        <textarea class="block-body-textarea" data-action="update-block-field" data-field="nota" data-autogrow="1" style="margin-top:8px; min-height:80px;" placeholder="📝 Nota de técnica / ajuste...">${UI.escapeHtml(b.nota||'')}</textarea></div>`;
+    }
+    return `<div class="block" data-block-id="${b.id}">
+      <div class="block-toolbar-row"><span class="block-type-tag">${typeLabels[b.type]||b.type}</span><button class="row-del" style="opacity:.7" data-action="delete-block" aria-label="Eliminar bloque">✕ Bloque</button></div>
+      <input class="block-title-input" data-action="update-block-field" data-field="title" value="${UI.escapeHtml(b.title||'')}" placeholder="Título del bloque...">
+      ${body}
+    </div>`;
+  }
+  function mutate(containerId, fn) {
+    const el = document.getElementById(containerId); const key = el.dataset.blocksKey;
+    const obj = Store.get(key, emptyPageObj()); fn(obj); Store.set(key, obj); refresh(containerId);
+  }
+  function findContainerFor(el) { const c = el.closest('[data-blocks-key]'); return c; }
+
+  return { emptyPageObj, tBlock, cBlock, sBlock, mount, refresh, mutate, findContainerFor };
+})();
+
+/* =====================================================================
+   MÓDULO: Subpage (modal) + Templates
+   ===================================================================== */
+const Subpage = (function () {
+  function open(key, defaultTitle, defaultIcon, suggestedTemplateId) {
+    document.getElementById('subpage-modal-icon').textContent = defaultIcon || '📄';
+    const existing = Store.get(key, null);
+    document.getElementById('subpage-modal-title').value = (existing && existing.title) || defaultTitle || 'Nota';
+    document.getElementById('subpage-apply-btn').style.display = '';
+    document.getElementById('subpage-template-select').style.display = '';
+    document.getElementById('subpage-modal-body').dataset.templateMode = '0';
+    Blocks.mount('subpage-modal-body', key, {title: defaultTitle, icon: defaultIcon});
+    populateTemplateSelect(suggestedTemplateId);
+    document.getElementById('subpage-overlay').classList.add('show');
+  }
+  function openAsTemplate(id) {
+    const tpl = Store.get('lifeos:tpl:'+id, null); if (!tpl) return;
+    document.getElementById('subpage-modal-icon').textContent = tpl.icon || '📋';
+    document.getElementById('subpage-modal-title').value = tpl.title || '';
+    document.getElementById('subpage-apply-btn').style.display = 'none';
+    document.getElementById('subpage-template-select').style.display = 'none';
+    document.getElementById('subpage-modal-body').dataset.templateMode = '1';
+    Blocks.mount('subpage-modal-body', 'lifeos:tpl:'+id, {title: tpl.title, icon: tpl.icon});
+    document.getElementById('subpage-overlay').classList.add('show');
+  }
+  function close() { document.getElementById('subpage-overlay').classList.remove('show'); }
+  function rename(value) {
+    const bodyEl = document.getElementById('subpage-modal-body'); const key = bodyEl.dataset.blocksKey; if (!key) return;
+    const obj = Store.get(key, Blocks.emptyPageObj()); obj.title = value.trim() || obj.title; Store.set(key, obj);
+    if (bodyEl.dataset.templateMode === '1') Templates.renderGallery();
+  }
+  function populateTemplateSelect(preselectId) {
+    const sel = document.getElementById('subpage-template-select'); const ids = Templates.getIds();
+    sel.innerHTML = '<option value="">— Elegir plantilla —</option>' + ids.map(id => { const t = Store.get('lifeos:tpl:'+id, null); if (!t) return ''; return `<option value="${id}" ${id===preselectId?'selected':''}>${t.icon||'📄'} ${UI.escapeHtml(t.title||id)}</option>`; }).join('');
+  }
+  function applyTemplate() {
+    const sel = document.getElementById('subpage-template-select'); const id = sel.value; if (!id) return;
+    const tpl = Store.get('lifeos:tpl:'+id, null); if (!tpl) return;
+    const bodyEl = document.getElementById('subpage-modal-body'); const key = bodyEl.dataset.blocksKey;
+    const obj = Store.get(key, Blocks.emptyPageObj());
+    if (obj.blocks && obj.blocks.length) { if (!confirm('Esto añadirá los bloques de la plantilla a esta nota. ¿Continuar?')) return; }
+    const cloned = (tpl.blocks||[]).map(b => {
+      const nb = JSON.parse(JSON.stringify(b)); nb.id = UI.uid();
+      if (nb.items) nb.items = nb.items.map(it => ({...it, id: UI.uid()}));
+      if (nb.sets) nb.sets = nb.sets.map(s => ({...s, id: UI.uid()}));
+      return nb;
+    });
+    obj.blocks = (obj.blocks||[]).concat(cloned);
+    Store.set(key, obj); Blocks.refresh('subpage-modal-body');
+  }
+  return { open, openAsTemplate, close, rename, applyTemplate };
+})();
+
+const Templates = (function () {
+  function getIds() { return Store.get('lifeos:templates:index', []); }
+  function saveIds(ids) { Store.set('lifeos:templates:index', ids); }
+  function create(name, icon) {
+    const id = 'u' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+    Store.set('lifeos:tpl:'+id, Blocks.emptyPageObj(name, icon));
+    const ids = getIds(); ids.push(id); saveIds(ids);
+    return id;
+  }
+  function duplicate(id) {
+    const tpl = Store.get('lifeos:tpl:'+id, null); if (!tpl) return;
+    const clone = JSON.parse(JSON.stringify(tpl)); clone.title = clone.title + ' (copia)';
+    const newId = 'u'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    Store.set('lifeos:tpl:'+newId, clone); const ids=getIds(); ids.push(newId); saveIds(ids); renderGallery();
+  }
+  function remove(id) {
+    if (!confirm('¿Eliminar esta plantilla? Las notas que ya la usaron conservarán su contenido.')) return;
+    const ids = getIds().filter(x=>x!==id); saveIds(ids); Store.remove('lifeos:tpl:'+id); renderGallery();
+  }
+  function renderGallery() {
+    const el = document.getElementById('templates-grid'); if (!el) return;
+    const ids = getIds();
+    if (!ids.length) { el.innerHTML = '<p class="empty-hint">Aún no tienes plantillas. Crea la primera arriba.</p>'; return; }
+    el.innerHTML = ids.map(id => {
+      const t = Store.get('lifeos:tpl:'+id, null); if (!t) return '';
+      return `<div class="template-card" data-tpl-id="${id}">
+        <div class="tc-icon">${t.icon||'📋'}</div>
+        <div class="tc-name">${UI.escapeHtml(t.title||'Sin nombre')}</div>
+        <div class="tc-meta">${(t.blocks||[]).length} bloque(s)</div>
+        <div class="tc-actions">
+          <button class="btn-ghost" data-action="edit-template">✏️ Editar</button>
+          <button class="btn-ghost" data-action="duplicate-template">📄 Duplicar</button>
+          <button class="btn-ghost" data-action="delete-template">🗑️ Eliminar</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function seedDefaults() {
+    if (getIds().length) return;
+    const { tBlock, cBlock, sBlock } = Blocks;
+    const defs = [
+      {id:'tpl_push', title:'Día Push', icon:'🔥', blocks:[
+        cBlock('🎯 Calentamiento (5 min)', ['Movilidad de hombros, codos y muñecas.','1 serie ligera de flexiones.']),
+        sBlock('🔽 Flexiones Declinadas (pies elevados)'), sBlock('🔽 SkullCrushers (Bodyweight)'), sBlock('🔽 Elevaciones Laterales (Lateral Raises)'),
+        tBlock('📊 Comparativa vs último Push', '', 'Flexiones: \nSkull: \nLaterales: '),
+        tBlock('🧠 Reflexión', '', 'Dolor / molestia:\n¿Qué mejorar?')
+      ]},
+      {id:'tpl_pull', title:'Día Pull', icon:'💪', blocks:[
+        cBlock('🎯 Calentamiento', ['Rotaciones de hombros y codos.','Agarre activo y aproximaciones.']),
+        sBlock('🔽 Dominadas (Lastradas)'), sBlock('🔽 Curl de Bíceps (Con mochila)'),
+        tBlock('📊 Comparativa vs último Pull', '', 'Dominadas: \nBíceps: '),
+        tBlock('🧠 Reflexión', '', '¿Sensación en los dorsales?\n¿Muñecas o codos molestos?')
+      ]},
+      {id:'tpl_quads', title:'Día Quads', icon:'🦵', blocks:[
+        cBlock('🎯 Calentamiento', ['Sentadilla profunda goblet.','Movilidad de tobillo.']),
+        sBlock('🔽 Gemelos (Calf Raises)'), sBlock('🔽 Sentadilla (Smith)'), sBlock('🔽 Extensiones de pierna (Leg Extensions)'), sBlock('🔽 Aductores (Hip Adductions)'),
+        tBlock('📊 Progreso en Quads', '', '¿Subió el peso en sentadilla?\n¿Más profundidad?')
+      ]},
+      {id:'tpl_hams', title:'Día Hams', icon:'🦵', blocks:[
+        cBlock('🎯 Calentamiento', ['Estiramientos de femorales.','Sentadilla profunda tipo goblet.','Movilidad de tobillo.']),
+        sBlock('🔽 Gemelos (Calf Raises)'), sBlock("🔽 Curl femoral (Leg Curls)"), sBlock("🔽 RDL's (Mancuernas)"), sBlock('🔽 Hip Thrust (Empuje de cadera)'),
+        tBlock('📊 Progreso en Hams', '', '¿El RDL llegó más abajo?\n¿Mejor estabilidad en Hip Thrust?')
+      ]},
+      {id:'tpl_sistema', title:'Diseño de Sistemas', icon:'🛠️', blocks:[
+        tBlock('1️⃣ Definición del Sistema (¿Qué y Cuándo?)', '', 'Meta Final: (Ej: Escribir un libro de 200 páginas / Correr una maratón)\nAcción Concreta: (Ej: Escribir texto / Salir a correr)\nBloque de Tiempo Fijo y Horario: (Ej: Miércoles, 7:00 AM a 7:45 AM; Sábado, 8:00AM a 9:00AM)\nApilamiento de Hábitos: Después de [Hábito Actual Seguro], yo voy a [Acción Concreta].'),
+        tBlock('2️⃣ Reducción de Fricción (Diseño de Entorno)', '', 'Preparación la noche anterior: (Ej: Dejar la libreta abierta en el escritorio / Dejar las zapatillas al pie de la cama)\nVersión Mínima Viable (Menos de 5 minutos): (Ej: Escribir 1 párrafo / Ponerme la ropa deportiva y caminar 5 minutos)'),
+        tBlock('3️⃣ Protocolo de Resiliencia (Planes de Emergencia)', '', 'Si no tengo tiempo/energía, mi versión de emergencia es: (Ej: Leer 1 página / Hacer 10 lagartijas)\nRegla de Oro: No permitirse fallar dos días seguidos. Si fallo hoy, mañana es obligatorio.'),
+        tBlock('4️⃣ Medición y Ajuste (Revisión Semanal)', '', 'Día de revisión: (Domingos a las 7:00 PM)\nIndicador de éxito (Input, no Output): (Ej: Días que cumplí el bloque de tiempo / Palabras escritas / Horas de enfoque)\nPregunta de ajuste: ¿Qué obstáculo me frenó esta semana y cómo lo elimino en el entorno?')
+      ]},
+      {id:'tpl_libro', title:'Nota de Libro', icon:'📚', blocks:[
+        tBlock('💡 Resumen en una frase', '', 'Escribe la idea central del libro en una sola frase.'),
+        tBlock('🔑 Top ideas clave', '', '1. ...\n2. ...\n3. ...'),
+        cBlock('📖 Resumen por capítulos', []),
+        tBlock('💬 Citas favoritas', '', '"..."'),
+        tBlock('🎯 Plan de acción', '', 'Hábito/Acción: ¿Qué voy a cambiar hoy mismo basado en esto?\n\nContexto: ¿Dónde o cuándo lo aplicaré?')
+      ]},
+      {id:'tpl_revision', title:'Revisión Semanal', icon:'🔁', blocks:[
+        tBlock('📋 Metadata', '', 'Semana N°:\nInicio - Fin:\nTiempo Dedicado:'),
+        tBlock('01 · Métricas (~3 min)', '', 'Puntuación por hechos, no por sensaciones.\n\nÁREA — PUNTUACIÓN\nHábitos: —\nDeep Work: —\nVenusian Artist: —\nTrabajo: —\nSCORE GLOBAL: — % (suma x 2.5)'),
+        tBlock('02 · Auditoría Digital (~3 min)', '', 'Tu enemigo declarado. Sé implacable.\n\nUso en horas promedio por día: — / 6 horas\nCumplimiento de temporizadores de aplicaciones: — / 10\nDías que dormí ~9 horas: — / 7'),
+        tBlock('03 · Análisis (~15 min)', '', 'Responde con hechos. Trata de ser objetivo.\n\nHÁBITOS\n¿Qué hábito se sostuvo?\n¿Cuál falló y por qué?\nPosibles mejoras (2-3 opciones):\n\nDEEP WORK\nBloques completados: — / 15\n¿Cuál fue el cuello de botella principal?\nPosibles mejoras (2-3 opciones):\n\nVENUSIAN ARTIST\n¿Qué hice / viví esta semana en esto?\n¿Qué mejorar?\nPosibles mejoras (2-3 opciones):\n\nTRABAJO\n¿Qué produje?\n¿Qué mejorar?\nPosibles mejoras (2-3 opciones):\n\nGENERAL\n🎯 Mayor logro objetivo de la semana:\n‼️ Mayor cuello de botella (causa raíz):'),
+        tBlock('04 · Rendición de Cuentas (~5 min)', '', 'Retroalimentación del plan de acción de la anterior semana.\n\n¿Cumplí con los objetivos no negociables de la semana pasada? ¿Cómo me fue?\n\n¿Seguí la regla del contraataque digital al pie de la letra?\n\n¿Puse en práctica la acción de mejora que elegí? ¿Qué tan efectiva fue?'),
+        tBlock('05 · Plan de Acción (~5 min)', '', 'Lo que tendré en cuenta para la siguiente semana.\n\n🚫 3 objetivos no negociables, para la próxima semana:\n\n📵 Contraataque digital: Mi regla esta semana será:\n\n⚡ La acción de mejora que implementaré: (elegida del pool de arriba)')
+      ]}
+    ];
+    const ids = [];
+    defs.forEach(d => { Store.set('lifeos:tpl:'+d.id, {title:d.title, icon:d.icon, blocks:d.blocks}); ids.push(d.id); });
+    saveIds(ids);
+  }
+  return { getIds, saveIds, create, duplicate, remove, renderGallery, seedDefaults };
+})();
+
+/* =====================================================================
+   MÓDULO: Venusian — automatización de stats
+   ===================================================================== */
+const Venusian = (function () {
+  function computeStats() {
+    const rows = DataTable.rows('lifeos:venusian:registro');
+    let xpTotal=0, hookPoints=0, cierres=0;
+    rows.forEach(r => {
+      const xp = parseFloat(r.xp); xpTotal += isNaN(xp) ? 0 : xp;
+      const acc = String(r.acciones||'').toLowerCase();
+      if (acc.includes('hook point')) hookPoints++;
+      if (acc.includes('cita') || acc.includes('cierre') || acc.includes('close')) cierres++;
+    });
+    const levels = [
+      {name:'Espectador', icon:'⬜', max:300}, {name:'Iniciado', icon:'🟩', max:800}, {name:'Analista', icon:'🟦', max:1500},
+      {name:'Cualificador', icon:'🟥', max:3000}, {name:'Venusian Artist', icon:'🟪', max:6500}
+    ];
+    let level = levels[levels.length-1]; for (const l of levels) { if (xpTotal < l.max) { level = l; break; } }
+    return {xpTotal, approaches: rows.length, hookPoints, cierres, level};
+  }
+  function renderStats() {
+    const s = computeStats();
+    const lvlEl=document.getElementById('ven-stat-level'), xpEl=document.getElementById('ven-stat-xp'), apEl=document.getElementById('ven-stat-approaches'), hkEl=document.getElementById('ven-stat-hooks'), clEl=document.getElementById('ven-stat-closes');
+    if (lvlEl) lvlEl.textContent = `${s.level.icon} ${s.level.name}`;
+    if (xpEl) xpEl.textContent = s.xpTotal + ' XP';
+    if (apEl) apEl.textContent = s.approaches;
+    if (hkEl) hkEl.textContent = s.hookPoints;
+    if (clEl) clEl.textContent = s.cierres;
+  }
+  function mount() {
+    Blocks.mount('venusian-esquema-container', 'lifeos:venusian:esquema', {title:'0. Esquema General', icon:'📌'});
+    Blocks.mount('venusian-resumen-container', 'lifeos:venusian:resumen', {title:'1. Resumen Ejecutivo', icon:'🧠'});
+    Blocks.mount('venusian-reglas-container', 'lifeos:venusian:reglas', {title:'2. Stats y Gamificación', icon:'🎲'});
+    Blocks.mount('venusian-warmup-container', 'lifeos:venusian:warmup', {title:'3. Warm Up', icon:'🔥'});
+  }
+  function seed() {
+    function seedIfEmpty(key, obj) { if (Store.get(key, null) === null) Store.set(key, obj); }
+    const { tBlock, cBlock } = Blocks;
+    seedIfEmpty('lifeos:venusian:esquema', {title:'0. Esquema General', icon:'📌', blocks:[
+      tBlock('🎯 A1 – Apertura', "Opener indirecto/directo: Pregunta inocua para entrar sin parecer interesado. Ej: '¿Quién miente más, los hombres o las mujeres?' / Dejar en claro que estás interesado en ella, pero sin demostrar necesidad. Ej: 'Me pareciste linda y quería venir a conversar contigo un segundo.'\n\nFalse Time Constraint: Dejar claro que te vas pronto. Usar con moderación. Ej: 'Solo tengo un minuto.'\n\nLenguaje Corporal: Sin pecking, ni moverse mucho: demuestra reactividad.\n\nMultiple Threads: Usar diversos hilos de conversación, para crear familiaridad. Ej: Commonality; gustos de ambos; percepción extra sensorial y adivinar números (1-4; 1-10).", ''),
+      tBlock('⚖️ A2 – Interés de mujer a hombre', "Lenguaje Corporal: Sin demostrar necesidad, mediano interés.\n\nCold Reads / Suposiciones: Hacer lecturas en frío o suposiciones sobre su personalidad/vibra para conectar rápido.\n\nNeg: Comentario que baja su pedestal sin ofender. Su objetivo es una risa. Ej: 'Ibas tan bien hasta que dijiste eso.'\n\nDHV: Contar/hacer algo que demuestre tu alto valor, solo si aplica a la conversación. Ej: historia donde ayudaste a una amiga.", ''),
+      tBlock('🔄 A3 – Interés de hombre a mujer', "Lock-In: Acomodar el cuerpo contra una pared, y que ella esté frente tuyo, dando la espalda al centro de la habitación.\n\nCompliance Test: Pedir una pequeña acción para que se invierta. Ej: 'Dame tu mano' – y si obedece, haces Kino Test.\n\nRole Reversal Lines: Asumir que ella te está ligando a ti, verbalmente. Ej: '¿Qué, tan rápido? No soy tan fácil ah.'\n\nTime Bridge: Acordar una cita en otro momento (solo si no se puede hacer una Insta-Date).", ''),
+      tBlock('🤝 C1 – Comfort', "Move a C1: Llevarla a un rincón más tranquilo dentro del mismo local. Ej: 'Ven, te enseño algo' y la sientas en un sofá.\n\nGrounding: Contar tu historia de vida para que se identifique. Ej: 'De niño quería ser X, luego pasó Y, y ahora soy Z.'\n\nCommonality: Hacerle saber las cosas que tienen en común, sin que parezca que lo estás buscando conscientemente. Ej: Music Game.", ''),
+      tBlock('🚀 C2 – Conexión', "Bounce: Cambiar de lugar esa misma noche. Ej: 'Vamos a comer algo al local de al lado.'\n\nCube Game: Juego psicológico que revela información personal de ella.\n\nKiss Tactic: Olerla, decir que quieres besarla, retirarte y esperar a que ella reinicie el contacto.", ''),
+      tBlock('🚪 C3 – Intimidad', "Move a C3 / dormitorio: Llevarla de la mano desde la sala a la cama. Ej: 'Ven, vamos a ponernos cómodos' y la guías.", ''),
+      tBlock('🔥 S1 – Preliminares', 'Escalación gradual: Avanzar y retroceder en el contacto físico para que no se sienta presionada. Ej: acariciar, retirar, volver a acariciar.', ''),
+      tBlock('💥 S3 – Sexo', 'Sin técnica: Solo consumación tras haber gestionado el confort y la comodidad mutua.', '')
+    ]});
+    seedIfEmpty('lifeos:venusian:resumen', {title:'1. Resumen Ejecutivo', icon:'🧠', blocks:[
+      tBlock('🧠 Cheat Sheet', 'REGLA DE ORO: No ejecutes todo. Salta de fase según el interés.\n— Si hay química inmediata: Apertura → Confort → Time Bridge (Cierre).\n— Si hay resistencia/duda: Apertura → Tease/Hilos → Lock-in → Confort.\n\nFLUJO MENTAL:\n[A1: Entrada] Apertura Directa/Indirecta · Lenguaje Corporal\n[A2: Tease/Filtro] Cold Reads · Teases/Negs\n[A3: Inversión] Lock-In · Compliance\n[C1: Confort] Grounding · Commonality · Time Bridge o Insta-Date\n[C2: Conexión] Cube Game · Kiss Tactic', '')
+    ]});
+    seedIfEmpty('lifeos:venusian:reglas', {title:'2. Stats y Gamificación', icon:'🎲', blocks:[
+      tBlock('🎰 Sistema de puntuación', '🚪 Open: +10 XP\n👀 Demostrar interés (Pivot): +20 XP\n🎣 Cold Reading + Hook Point: +20 XP\n✅ Cualificación: +10 XP\n📞 Number Close: +50 XP\n📅 Cita concretada: +100 XP\n🧘 Rechazo gestionado con elegancia: +50 XP\n\nNIVELES: ⬜ Espectador (0-300) · 🟩 Iniciado (300-800) · 🟦 Analista (800-1500) · 🟥 Cualificador (1500-3000) · 🟪 Venusian Artist (3000-6500)', '')
+    ]});
+    seedIfEmpty('lifeos:venusian:warmup', {title:'3. Warm Up', icon:'🔥', blocks:[
+      cBlock('🔥 Warm Up (Calentamiento)', ['🧍 Postura: Pecho abierto, hombros relajados, caminar ocupando espacio.','🗣️ Voz: Respirar y hablar desde el diafragma. Tono proyectado.','🤝 Motor social: Hacer 2 abridores situacionales rápidos sin intención de quedarse, solo para activar la voz y la observación.','🧠 Mentalidad: Recordar la estadística — el objetivo es ejecutar el modelo (Apertura → Pivot → Calibración), no forzar el resultado de hoy.'])
+    ]});
+  }
+  return { computeStats, renderStats, mount, seed };
+})();
+
+/* =====================================================================
+   MÓDULO: Overview (stats de Inicio)
+   ===================================================================== */
+const Overview = (function () {
+  function isDayComplete(dateObj) {
+    const y=dateObj.getFullYear(), m=dateObj.getMonth(), day=dateObj.getDate();
+    const monthData = Store.get(Habits.keyFor(y,m), {}); const dayData = monthData[day]; if (!dayData) return false;
+    return Habits.HABITS.every(h => !!dayData[h]);
+  }
+  function monthProgress() {
+    const now = new Date();
+    const monthData = Store.get(Habits.keyForToday(), {});
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    let done = 0;
+    const total = daysInMonth * Habits.HABITS.length;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dayData = monthData[d] || {};
+      Habits.HABITS.forEach(h => { if (dayData[h]) done++; });
+    }
+    return total ? Math.round(done / total * 100) : 0;
+  }
+  function mitsThisMonth() {
+    const now = new Date();
+    const monthData = Store.get(Habits.keyForToday(), {});
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    let total = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dayData = monthData[d];
+      if (dayData && dayData.mits) total += (parseInt(dayData.mits) || 0);
+    }
+    return total;
+  }
+  function render() {
+    document.getElementById('stat-month-progress').textContent = monthProgress()+'%';
+    document.getElementById('stat-mits').textContent = mitsThisMonth();
+    const urgentes = Checklist.items('lifeos:todos:q1').filter(i=>!i.done).length;
+    document.getElementById('stat-urgent').textContent = urgentes;
+    document.getElementById('stat-approaches').textContent = DataTable.rows('lifeos:venusian:registro').length;
+    const fin = Finance.summary();
+    document.getElementById('stat-balance').textContent = UI.formatNum(fin.balance);
+    const ejercicioRows = DataTable.rows('lifeos:ejercicio').filter(r=>r.fecha);
+    if (ejercicioRows.length) { ejercicioRows.sort((a,b)=>b.fecha.localeCompare(a.fecha)); document.getElementById('stat-last-workout').textContent = UI.formatDateEs(ejercicioRows[0].fecha); }
+    else { document.getElementById('stat-last-workout').textContent = 'Sin registros'; }
+  }
+  return { render };
+})();
+
+/* =====================================================================
+   MÓDULO: CustomPages
+   ===================================================================== */
+const CustomPages = (function () {
+  function list() { return Store.get('lifeos:customPages', []); }
+  function save(list_) { Store.set('lifeos:customPages', list_); }
+  function buildNavItem(page) {
+    const row = document.createElement('div'); row.className='nav-item-row'; row.id=`nav-row-custom-${page.id}`;
+    row.innerHTML = `<button class="nav-item" data-group="custom" data-action="nav" data-page="${page.id}">${page.icon} ${UI.escapeHtml(page.title)}</button>
+      <button class="nav-item-del" data-action="delete-custom-page" data-page-id="${page.id}" aria-label="Eliminar página">✕</button>`;
+    return row;
+  }
+  function buildSection(page) {
+    const section = document.createElement('section'); section.className='page'; section.id=`page-${page.id}`;
+    let bodyHtml = '';
+    if (page.type === 'tabla') bodyHtml = `<div class="card accent-dash"><div class="card-title">${page.icon} ${UI.escapeHtml(page.title)}</div><div id="table-custom-${page.id}"></div></div>`;
+    else if (page.type === 'checklist') bodyHtml = `<div class="card accent-dash"><div class="card-title">${page.icon} ${UI.escapeHtml(page.title)}</div><div id="checklist-custom-${page.id}"></div>
+        <div class="add-row-inline"><input type="text" id="input-custom-${page.id}" data-enter-action="add-check-item" data-key="lifeos:custom:${page.id}" placeholder="Nuevo elemento..."><button class="btn-add" data-action="add-check-item" data-key="lifeos:custom:${page.id}">+ Agregar</button></div></div>`;
+    else if (page.type === 'diario') bodyHtml = `<div class="card accent-dash"><div class="journal-form"><div class="journal-form-row"><input type="date" id="date-custom-${page.id}"><button class="btn-primary" data-action="add-journal-entry" data-key="lifeos:custom:${page.id}">Guardar entrada</button></div>
+        <textarea id="text-custom-${page.id}" data-key="lifeos:custom:${page.id}" data-autogrow="1" placeholder="Escribe aquí..."></textarea><div class="journal-draft-hint">Tu borrador se guarda solo mientras escribes.</div></div>
+        <div class="journal-list" data-key="lifeos:custom:${page.id}" id="journal-custom-${page.id}"></div></div>`;
+    section.innerHTML = `<div class="page-header"><div style="flex:1;"><h1 style="display:flex; align-items:center; gap:8px;"><span>${page.icon}</span><input type="text" class="page-header-title-input" id="title-custom-${page.id}" data-action="rename-custom-page" data-page-id="${page.id}" value="${UI.escapeHtml(page.title)}"></h1><p>Página personalizada — puedes editar el título arriba.</p></div>
+      <button class="page-delete-btn" data-action="delete-custom-page" data-page-id="${page.id}">🗑️ Eliminar página</button></div>${bodyHtml}`;
+    return section;
+  }
+  function initData(page) {
+    const key = `lifeos:custom:${page.id}`;
+    if (page.type === 'tabla') DataTable.register(key, `table-custom-${page.id}`, [
+      {key:'elemento', label:'Elemento', type:'text'}, {key:'estado', label:'Estado', type:'select', options:['Pendiente','En progreso','Hecho']},
+      {key:'fecha', label:'Fecha', type:'date'}, {key:'notas', label:'Notas', type:'text'}
+    ], 'Aún no has agregado elementos.');
+    else if (page.type === 'checklist') Checklist.register(key, `checklist-custom-${page.id}`, `input-custom-${page.id}`, 'Aún no has agregado elementos.');
+    else if (page.type === 'diario') { document.getElementById(`date-custom-${page.id}`).value = UI.todayISO(); Journal.register(key, `journal-custom-${page.id}`, `date-custom-${page.id}`, `text-custom-${page.id}`, 'Aún no tienes entradas.'); }
+  }
+  function render(page) { document.getElementById('nav-custom-group').appendChild(buildNavItem(page)); document.querySelector('main.content').appendChild(buildSection(page)); initData(page); }
+  function add(title, icon, type) {
+    const page = {id:'c'+Date.now()+'_'+Math.random().toString(36).slice(2,6), title, icon, type};
+    const list_ = list(); list_.push(page); save(list_); render(page);
+    UI.showPage(page.id);
+  }
+  function del(id) {
+    if (!confirm('¿Eliminar esta página y todos sus datos? Esta acción no se puede deshacer.')) return;
+    const list_ = list().filter(p=>p.id!==id); save(list_);
+    Store.remove(`lifeos:custom:${id}`); Store.remove(`lifeos:custom:${id}:draft`);
+    const section = document.getElementById(`page-${id}`); if (section) section.remove();
+    const navRow = document.getElementById(`nav-row-custom-${id}`); if (navRow) navRow.remove();
+    UI.showPage('inicio');
+  }
+  function rename(id, newTitle) {
+    const list_ = list(); const page = list_.find(p=>p.id===id); if (!page) return;
+    const trimmed = newTitle.trim(); page.title = trimmed || page.title; save(list_);
+    const navBtn = document.querySelector(`.nav-item[data-page="${id}"]`); if (navBtn) navBtn.textContent = `${page.icon} ${page.title}`;
+    // FIX: reflejar el cambio en el input visible de la página
+    const titleInput = document.getElementById(`title-custom-${id}`);
+    if (titleInput) titleInput.value = page.title;
+  }
+  function renderAll() { list().forEach(render); }
+  return { list, add, del, rename, renderAll };
+})();
+
+/* =====================================================================
+   MÓDULO: Backup — exportar / importar JSON
+   ===================================================================== */
+const Backup = (function () {
+  function exportJson() {
+    const data = {};
+    for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if (k && k.indexOf('lifeos:')===0) data[k]=localStorage.getItem(k); }
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `lifeos-backup-${UI.todayISO()}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    UI.toast('⬇️ Copia de seguridad descargada');
+  }
+  function importJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!confirm('Esto sobrescribirá tus datos actuales en este navegador con los del archivo importado. ¿Continuar?')) return;
+        Object.keys(data).forEach(k => { if (k.indexOf('lifeos:')===0) localStorage.setItem(k, data[k]); });
+        alert('Datos restaurados correctamente. La página se recargará para aplicar los cambios.');
+        location.reload();
+      } catch (err) { alert('El archivo no es una copia de seguridad válida de Life OS.'); }
+    };
+    reader.readAsText(file);
+  }
+  return { exportJson, importJson };
+})();
+
+/* =====================================================================
+   DELEGACIÓN GLOBAL DE EVENTOS
+   ===================================================================== */
+function closestRow(el) { return el.closest('[data-key]'); }
+
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-action]'); if (!el) return;
+  const action = el.dataset.action;
+
+  switch (action) {
+    case 'nav': UI.showPage(el.dataset.page); break;
+    case 'open-sidebar': UI.toggleSidebar(true); break;
+    case 'close-sidebar': UI.toggleSidebar(false); break;
+    case 'jump-to': UI.jumpTo(el.dataset.target); break;
+
+    case 'toggle-add-page-form': { const f = document.getElementById('add-page-form'); f.classList.toggle('open'); el.setAttribute('aria-expanded', f.classList.contains('open')?'true':'false'); break; }
+    case 'add-custom-page': {
+      const t = document.getElementById('new-page-title'); const title = t.value.trim(); if (!title) { t.focus(); break; }
+      const icon = document.getElementById('new-page-icon').value; const type = document.getElementById('new-page-type').value;
+      CustomPages.add(title, icon, type); t.value=''; document.getElementById('add-page-form').classList.remove('open');
+      break;
+    }
+    case 'delete-custom-page': CustomPages.del(el.dataset.pageId); break;
+
+    case 'toggle-new-template-form': { const f = document.getElementById('new-template-form'); f.classList.toggle('open'); el.setAttribute('aria-expanded', f.classList.contains('open')?'true':'false'); break; }
+    case 'create-template': {
+      const n = document.getElementById('new-template-name'); const name = n.value.trim(); if (!name) { n.focus(); break; }
+      const icon = document.getElementById('new-template-icon').value;
+      const id = Templates.create(name, icon); n.value=''; document.getElementById('new-template-form').classList.remove('open');
+      Subpage.openAsTemplate(id);
+      break;
+    }
+    case 'edit-template': Subpage.openAsTemplate(el.closest('[data-tpl-id]').dataset.tplId); break;
+    case 'duplicate-template': Templates.duplicate(el.closest('[data-tpl-id]').dataset.tplId); break;
+    case 'delete-template': Templates.remove(el.closest('[data-tpl-id]').dataset.tplId); break;
+
+    case 'add-check-item': Checklist.add(el.dataset.key); break;
+    case 'delete-check-item': { const row = closestRow(el); Checklist.del(row.dataset.key, row.dataset.id, row); break; }
+    case 'open-subpage': Subpage.open(el.dataset.noteKey, el.dataset.noteTitle, el.dataset.noteIcon, el.dataset.tpl); break;
+    case 'close-subpage': Subpage.close(); break;
+    case 'apply-template': Subpage.applyTemplate(); break;
+
+    case 'add-journal-entry': Journal.add(el.dataset.key); break;
+    case 'delete-journal-entry': { const row = closestRow(el); Journal.del(row.dataset.key, row.dataset.id, row); break; }
+
+    case 'add-note-item': NoteList.add(el.dataset.key); break;
+    case 'delete-note-item': { const row = el.closest('[data-key][data-id]'); NoteList.del(row.dataset.key, row.dataset.id, row); break; }
+
+    case 'add-table-row': DataTable.addRow(el.dataset.key); break;
+    case 'delete-table-row': { const row = el.closest('tr[data-key]'); DataTable.deleteRow(row.dataset.key, row.dataset.id, row); break; }
+
+    case 'add-block': { const c = Blocks.findContainerFor(el); Blocks.mutate(c.id, obj => {
+        if (!obj.blocks) obj.blocks=[];
+        const t = el.dataset.blockType;
+        if (t==='texto') obj.blocks.push(Blocks.tBlock('Nuevo bloque','',''));
+        else if (t==='checklist') obj.blocks.push(Blocks.cBlock('Nuevo checklist',[]));
+        else if (t==='series') obj.blocks.push(Blocks.sBlock('Nuevo ejercicio'));
+      }); break; }
+    case 'delete-block': {
+      if (!confirm('¿Eliminar este bloque?')) break;
+      const c = Blocks.findContainerFor(el);
+      const key = c.dataset.blocksKey;
+      Store.cancelForKey(key); // ← FIX
+      const blockId = el.closest('[data-block-id]').dataset.blockId;
+      Blocks.mutate(c.id, obj => { obj.blocks = obj.blocks.filter(b=>b.id!==blockId); });
+      break;
+    }
+    case 'add-block-item': { const c = Blocks.findContainerFor(el); const blockId = el.closest('[data-block-id]').dataset.blockId;
+      const input = el.parentElement.querySelector('[data-block-item-input]'); const text = input ? input.value.trim() : ''; if (!text) break;
+      Blocks.mutate(c.id, obj => { const b = obj.blocks.find(x=>x.id===blockId); if (b){ if (!b.items) b.items=[]; b.items.push({id:UI.uid(), text, done:false}); } }); break; }
+    case 'delete-block-item': {
+      const c = Blocks.findContainerFor(el);
+      const key = c.dataset.blocksKey;
+      Store.cancelForKey(key); // ← FIX
+      const blockId = el.closest('[data-block-id]').dataset.blockId;
+      const itemId = el.closest('[data-item-id]').dataset.itemId;
+      Blocks.mutate(c.id, obj => { const b = obj.blocks.find(x=>x.id===blockId); if (b) b.items = b.items.filter(i=>i.id!==itemId); });
+      break;
+    }
+    case 'add-block-set': { const c = Blocks.findContainerFor(el); const blockId = el.closest('[data-block-id]').dataset.blockId;
+      Blocks.mutate(c.id, obj => { const b = obj.blocks.find(x=>x.id===blockId); if (b){ if (!b.sets) b.sets=[]; b.sets.push({id:UI.uid(), peso:'', reps:'', rir:''}); } }); break; }
+    case 'delete-block-set': {
+      const c = Blocks.findContainerFor(el);
+      const key = c.dataset.blocksKey;
+      Store.cancelForKey(key); // ← FIX
+      const blockId = el.closest('[data-block-id]').dataset.blockId;
+      const setId = el.closest('[data-set-id]').dataset.setId;
+      Blocks.mutate(c.id, obj => { const b = obj.blocks.find(x=>x.id===blockId); if (b) b.sets = b.sets.filter(s=>s.id!==setId); });
+      break;
+    }
+
+    case 'quick-capture-add': {
+      const ta = document.getElementById('quick-capture-input'); const text = ta.value.trim(); if (!text) break;
+      const list_ = DataTable.rows('lifeos:segundocerebro:items');
+      list_.unshift({id:UI.uid(), titulo:text, tipo:'Idea suelta', enlace:'', etiquetas:'', estado:'Por revisar', notas:''});
+      Store.set('lifeos:segundocerebro:items', list_); Store.set('lifeos:segundocerebro:draft','');
+      ta.value=''; UI.autogrow(ta); DataTable.render('lifeos:segundocerebro:items');
+      break;
+    }
+
+    case 'export-backup': Backup.exportJson(); break;
+    case 'trigger-import': document.getElementById('import-file-input').click(); break;
+  }
+});
+
+document.addEventListener('change', function (e) {
+  const el = e.target.closest('[data-action]');
+  if (el) {
+    const action = el.dataset.action;
+    if (action === 'toggle-check') { const row = closestRow(el); Checklist.toggle(row.dataset.key, row.dataset.id, el.checked); }
+    else if (action === 'update-cell') { const row = el.closest('tr[data-key]'); DataTable.updateCell(row.dataset.key, row.dataset.id, el.dataset.field, el.value); }
+    else if (action === 'update-cell-checkbox') { const row = el.closest('tr[data-key]'); DataTable.updateCell(row.dataset.key, row.dataset.id, el.dataset.field, el.checked); }
+    else if (action === 'update-cell-live') { const row = el.closest('tr[data-key]'); Store.flush(row.dataset.key+'::'+row.dataset.id+'::'+el.dataset.field, row.dataset.key, () => DataTable.rows(row.dataset.key)); DataTable.updateCell(row.dataset.key, row.dataset.id, el.dataset.field, el.value); }
+    else if (action === 'toggle-habit') { const tr = el.closest('tr[data-day]'); Habits.toggle(parseInt(tr.dataset.day), el.dataset.habit, el.checked); }
+    else if (action === 'set-mit') { const tr = el.closest('tr[data-day]'); Habits.setMit(parseInt(tr.dataset.day), el.value, false); }
+    else if (action === 'update-note-title') { const row = el.closest('[data-key][data-id]'); NoteList.updateTitle(row.dataset.key, row.dataset.id, el.value); }
+    /* ---- FIX: guardar el toggle de ítems de checklist en bloques ---- */
+    else if (action === 'toggle-block-item') {
+      const container = Blocks.findContainerFor(el);
+      const blockId = el.closest('[data-block-id]').dataset.blockId;
+      const itemId = el.closest('[data-item-id]').dataset.itemId;
+      const done = el.checked;
+      Blocks.mutate(container.id, obj => {
+        const b = obj.blocks.find(x => x.id === blockId);
+        if (b && b.items) {
+          const it = b.items.find(i => i.id === itemId);
+          if (it) it.done = done;
+        }
+      });
+    }
+    return;
+  }
+  if (e.target.id === 'habit-month-select') Habits.setMonth(e.target.value);
+  else if (e.target.id === 'habit-year-select') Habits.setYear(e.target.value);
+  else if (e.target.id === 'import-file-input') { Backup.importJson(e.target.files[0]); e.target.value=''; }
+});
+
+document.addEventListener('input', function (e) {
+  const el = e.target;
+  if (el.dataset && el.dataset.autogrow === '1') UI.autogrow(el);
+
+  const actionEl = el.closest('[data-action]'); if (!actionEl) {
+    if (el.id === 'journal-gratitud-text' || el.id === 'journal-afirmaciones-text' || el.id === 'journal-trabajo-text' || (el.dataset && el.dataset.key && el.tagName==='TEXTAREA' && el.closest('.journal-form'))) {
+      Journal.saveDraft(el.dataset.key, el);
+    } else if (el.id === 'quick-capture-input') {
+      Store.setDebounced('lifeos:segundocerebro:draft','lifeos:segundocerebro:draft', el.value, 300);
+    }
+    return;
+  }
+  const action = actionEl.dataset.action;
+  if (action === 'update-cell-live') { const row = actionEl.closest('tr[data-key]'); DataTable.updateCellLive(row.dataset.key, row.dataset.id, actionEl.dataset.field, actionEl.value); }
+  else if (action === 'set-mit') { const tr = actionEl.closest('tr[data-day]'); Habits.setMit(parseInt(tr.dataset.day), actionEl.value, true); }
+  else if (action === 'update-block-field') { const container = Blocks.findContainerFor(actionEl); const blockId = actionEl.closest('[data-block-id]').dataset.blockId; const field = actionEl.dataset.field;
+    const key = container.dataset.blocksKey; const obj = Store.get(key, Blocks.emptyPageObj()); const b = obj.blocks.find(x=>x.id===blockId);
+    if (b) { b[field] = actionEl.value; Store.setDebounced(key+'::'+blockId+'::'+field, key, obj, 300); } }
+  else if (action === 'update-block-set') { const container = Blocks.findContainerFor(actionEl); const blockId = actionEl.closest('[data-block-id]').dataset.blockId; const setId = actionEl.closest('[data-set-id]').dataset.setId; const field = actionEl.dataset.field;
+    const key = container.dataset.blocksKey; const obj = Store.get(key, Blocks.emptyPageObj()); const b = obj.blocks.find(x=>x.id===blockId);
+    if (b) { const s = b.sets.find(x=>x.id===setId); if (s) { s[field] = actionEl.value; Store.setDebounced(key+'::'+blockId+'::'+setId+'::'+field, key, obj, 300); } } }
+  else if (action === 'update-note-content') { const row = actionEl.closest('[data-key][data-id]'); NoteList.updateContentLive(row.dataset.key, row.dataset.id, actionEl.value); }
+});
+
+document.addEventListener('blur', function (e) {
+  const el = e.target;
+  if (el.id === 'subpage-modal-title') { Subpage.rename(el.value); return; }
+  if (el.dataset && el.dataset.action === 'rename-custom-page') { CustomPages.rename(el.dataset.pageId, el.value); return; }
+}, true);
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') {
+    const el = e.target;
+    if (el.dataset && el.dataset.enterAction === 'add-check-item') { e.preventDefault(); Checklist.add(el.dataset.key); }
+    else if (el.id === 'blockitem-input' || (el.dataset && el.dataset.blockItemInput)) { /* handled via button click normally */ }
+  }
+  if (e.target.dataset && e.target.dataset.blockItemInput && e.key === 'Enter') {
+    e.preventDefault();
+    const btn = e.target.parentElement.querySelector('[data-action="add-block-item"]');
+    if (btn) btn.click();
+  }
+  if (e.key === 'Escape') { const overlay = document.getElementById('subpage-overlay'); if (overlay.classList.contains('show')) Subpage.close(); }
+});
+
+/* =====================================================================
+   INICIALIZACIÓN
+   ===================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  UI.renderHomeDate();
+  Templates.seedDefaults();
+
+  // Metas — nuevas categorías
+  const GOAL_CATS = [
+    {key:'social', label:'🤝 Social', accent:'dash'}, {key:'espiritual', label:'🕊️ Espiritual', accent:'gest'},
+    {key:'fisico', label:'🏃 Físico', accent:'danger'}, {key:'intelectual', label:'📚 Intelectual', accent:'proj'},
+    {key:'financiero', label:'💵 Financiero', accent:'dash'}, {key:'profesional', label:'💼 Profesional', accent:'gest'},
+    {key:'otros', label:'✨ Otros', accent:'proj'}
+  ];
+  const grid = document.getElementById('goals-categories-grid');
+  grid.innerHTML = GOAL_CATS.map(c => `
+    <div class="card accent-${c.accent}"><div class="card-title">${c.label}</div><div id="goals-${c.key}-list"></div>
+      <div class="add-row-inline"><input type="text" id="goals-${c.key}-input" data-enter-action="add-check-item" data-key="lifeos:goals:${c.key}" placeholder="Escribe tu meta..."><button class="btn-add" data-action="add-check-item" data-key="lifeos:goals:${c.key}">+ Agregar</button></div></div>`).join('');
+  GOAL_CATS.forEach(c => Checklist.register(`lifeos:goals:${c.key}`, `goals-${c.key}-list`, `goals-${c.key}-input`, 'Aún no has agregado metas.', '🛠️', 'tpl_sistema'));
+
+  Habits.init();
+
+  document.getElementById('journal-gratitud-date').value = UI.todayISO();
+  document.getElementById('journal-afirmaciones-date').value = UI.todayISO();
+  document.getElementById('journal-trabajo-date').value = UI.todayISO();
+  Journal.register('lifeos:journal:gratitud','journal-gratitud-list','journal-gratitud-date','journal-gratitud-text','Aún no tienes entradas. Escribe tu primera nota de gratitud.');
+  Journal.register('lifeos:journal:afirmaciones','journal-afirmaciones-list','journal-afirmaciones-date','journal-afirmaciones-text','Aún no tienes entradas. Escribe tu primera afirmación.');
+  Journal.register('lifeos:trabajo:notas','journal-trabajo-list','journal-trabajo-date','journal-trabajo-text','Aún no tienes notas de trabajo.');
+
+  function seedIfEmpty(key, obj) { if (Store.get(key, null) === null) Store.set(key, obj); }
+  seedIfEmpty('lifeos:sp:lifeos:libros:book_thegame', {title:'The Game - Neil Strauss', icon:'📖', blocks:[
+    Blocks.tBlock('💡 Resumen en una frase','',''),
+    Blocks.tBlock('🔑 Top ideas clave', '1. El 80% de la seducción es preselección, el otro 20% es demostrar valor.\n2. Abre sets lo más que puedas. Si no sabes cómo hacerlo, ve y averígualo. Lo que importa es la experiencia.\n3. Estructura, Material y Delivery.\n4. Cuanto antes te rechacen, mejor.\n5. El lenguaje no verbal importa muchísimo.\n6. Lidera a los hombres y liderarás a las mujeres. Esto es una DHV.',''),
+    Blocks.cBlock('📖 Resumen por capítulos', ['PASO 1: Elige el objetivo','PASO 2: Aproxímate y aborda al objetivo','PASO 3: Demuestra tu valía','PASO 4: Deshazte de los obstáculos','PASO 5: Aísla al objetivo','PASO 6: Crea un lazo afectivo','PASO 7: Crea tu propio lugar de seducción','PASO 8: Haz que ellas vengan a ti','PASO 9: Crea una conexión física','PASO 10: Acaba con la resistencia de última hora','PASO 11: Define las expectativas']),
+    Blocks.tBlock('💬 Citas favoritas', '"Ellas (chicas atractivas) son igual de vergonzosas o de inseguras que esas otras chicas menos atractivas, a las que ignoras".',''),
+    Blocks.tBlock('🎯 Plan de acción', 'Hábito/Acción: Tendré cuidado de no hacer del sargeo el centro de mi vida. Todo se puede ir a la basura si dejo que eso ocurra.\n\nContexto: En la universidad, o cuando salga a centros comerciales, al Mall por ejemplo.','')
+  ]});
+  seedIfEmpty('lifeos:sp:lifeos:libros:book_mystery', {title:'The Mystery Method - Erik Von Markovik', icon:'📖', blocks:[
+    Blocks.tBlock('💡 Resumen en una frase','',''),
+    Blocks.tBlock('🔑 Top ideas clave', "1. Remember, if you don't make it happen, nature will unapologetically weed your genes out of existence.\n2. When a woman says \"I have a boyfriend,\" nine times out of ten she's really saying: \"You just telegraphed too much interest.\"\n3. Only 20% of a woman's switches respond to a man's replication value, 80% respond to his survival value.\n4. El mayor switch de atracción es el de preselección.\n5. Usa los negas y FTC's. Son herramientas muy poderosas.\n6. Ella siempre tiene que pensar que estás a punto de irte.\n7. Cuanto más bonita la chica, más agresivo debes de ser con los negas.\n8. Introducir múltiples hilos de conversación crea una fuerte sensación de familiaridad.\n9. Contar historias a un grupo es una de las mejores formas de generar atracción.\n10. Lead the men and women will follow.\n11. Attraction is only a tool to be used as bait.",''),
+    Blocks.cBlock('📖 Resumen por capítulos', ['Introduction','The Ultimate Purpose of Life','Social Status and Behavioral Circuitry','Structure and the Game','A1: The Approach','A2: Female to Male Interest','A3: Male to Female Interest','C1: Confort and Conversation','Mid-Game and End-Game']),
+    Blocks.tBlock('💬 Citas favoritas', '"Attraction is not a choice". - David DeAngelo',''),
+    Blocks.tBlock('🎯 Plan de acción','','')
+  ]});
+  seedIfEmpty('lifeos:sp:lifeos:libros:book_habitos', {title:'Hábitos Atómicos - James Clear', icon:'📖', blocks:[
+    Blocks.tBlock('💡 Resumen en una frase','',''), Blocks.tBlock('🔑 Top ideas clave','',''),
+    Blocks.cBlock('📖 Resumen por capítulos', ['Capítulo 1','Capítulo 2','Capítulo 3']),
+    Blocks.tBlock('💬 Citas favoritas','',''), Blocks.tBlock('🎯 Plan de acción','','')
+  ]});
+  seedIfEmpty('lifeos:sp:lifeos:libros:book_psychology', {title:'The Psycology of Money - Morgan Housel', icon:'📖', blocks:[
+    Blocks.tBlock('💡 Resumen en una frase','',''), Blocks.tBlock('🔑 Top ideas clave','',''),
+    Blocks.cBlock('📖 Resumen por capítulos', ['Capítulo 1','Capítulo 2','Capítulo 3']),
+    Blocks.tBlock('💬 Citas favoritas','',''), Blocks.tBlock('🎯 Plan de acción','','')
+  ]});
+
+  DataTable.register('lifeos:libros','table-libros', [
+    {key:'titulo', label:'Título', type:'text'}, {key:'estado', label:'Estado', type:'select', options:['Pendiente','Leyendo','Terminado']}, {key:'fecha', label:'Última edición', type:'date'}
+  ], 'Aún no has agregado libros.', [
+    {id:'book_thegame', titulo:'The Game - Neil Strauss', estado:'Terminado', fecha:'2026-05-16'},
+    {id:'book_habitos', titulo:'Hábitos Atómicos - James Clear', estado:'Pendiente', fecha:'2026-05-13'},
+    {id:'book_mystery', titulo:'The Mystery Method - Erik Von Markovik', estado:'Leyendo', fecha:'2026-05-29'},
+    {id:'book_psychology', titulo:'The Psycology of Money - Morgan Housel', estado:'Pendiente', fecha:'2026-03-22'}
+  ], null, '📖', () => 'tpl_libro');
+
+  Checklist.register('lifeos:todos:q1','todos-q1-list','todos-q1-input','No tienes tareas urgentes e importantes. 🎉');
+  Checklist.register('lifeos:todos:q2','todos-q2-list','todos-q2-input','No tienes tareas importantes pendientes de planificar.');
+  Checklist.register('lifeos:todos:q3','todos-q3-list','todos-q3-input','No tienes tareas para delegar.');
+  Checklist.register('lifeos:todos:q4','todos-q4-list','todos-q4-input','Tu backlog está vacío.');
+
+  DataTable.register('lifeos:ejercicio','table-ejercicio', [
+    {key:'nombre', label:'Nombre', type:'text'}, {key:'dia', label:'Día', type:'select', options:['Push','Pull','Quads','Hams']},
+    {key:'fecha', label:'Fecha', type:'date'}, {key:'tiempo', label:'Tiempo (min)', type:'number'}, {key:'valoracion', label:'Valoración', type:'select', options:['Excelente','Bien','Regular','Mal']}
+  ], 'Aún no has agregado entrenamientos.', [
+    {id:UI.uid(), nombre:'PUSH', dia:'Push', fecha:'2026-07-06', tiempo:'', valoracion:'Bien'},
+    {id:UI.uid(), nombre:'QUADS', dia:'Quads', fecha:'', tiempo:'', valoracion:''},
+    {id:UI.uid(), nombre:'PULL', dia:'Pull', fecha:'', tiempo:'', valoracion:''},
+    {id:UI.uid(), nombre:'HAMS', dia:'Hams', fecha:'', tiempo:'', valoracion:''},
+    {id:UI.uid(), nombre:'PUSH', dia:'Push', fecha:'', tiempo:'', valoracion:''},
+    {id:UI.uid(), nombre:'PULL', dia:'Pull', fecha:'', tiempo:'', valoracion:''},
+    {id:UI.uid(), nombre:'PUSH', dia:'Push', fecha:'', tiempo:'', valoracion:''}
+  ], null, '📄', (row) => ({Push:'tpl_push', Pull:'tpl_pull', Quads:'tpl_quads', Hams:'tpl_hams'}[row.dia] || ''));
+
+  DataTable.register('lifeos:code:projects','table-code-projects', [
+    {key:'proyecto', label:'Proyecto', type:'text'}, {key:'estado', label:'Estado', type:'select', options:['Backlog','En progreso','Pausado','Completado']},
+    {key:'stack', label:'Stack', type:'text'}, {key:'repo', label:'Repositorio', type:'link'}, {key:'notas', label:'Notas', type:'text'}
+  ], 'Aún no has agregado proyectos.');
+  DataTable.register('lifeos:code:resources','table-code-resources', [
+    {key:'recurso', label:'Recurso', type:'text'}, {key:'tipo', label:'Tipo', type:'select', options:['Curso','Artículo','Video','Documentación']}, {key:'enlace', label:'Enlace', type:'link'}, {key:'revisado', label:'Revisado', type:'checkbox'}
+  ], 'Aún no has agregado recursos.');
+  Checklist.register('lifeos:code:topics','code-topics-list','code-topics-input','Agrega temas que quieras aprender.');
+
+  Venusian.seed();
+  DataTable.register('lifeos:venusian:registro','table-venusian-registro', [
+    {key:'fecha', label:'Fecha', type:'date'}, {key:'contexto', label:'Contexto / Lugar', type:'text'}, {key:'bloque', label:'Bloque', type:'text'},
+    {key:'acciones', label:'Acciones Clave', type:'text'}, {key:'resultado', label:'Resultado', type:'select', options:['LOGRADO','LOGRADO, CON CRECES','PARCIAL','NO LOGRADO']},
+    {key:'xp', label:'XP Ganada', type:'number'}, {key:'notas', label:'Notas / Aprendizajes', type:'text'}
+  ], 'Aún no has registrado approaches.', [
+    {id:UI.uid(), fecha:'2026-06-26', contexto:'Escaleras universidad. Single Set. 7/10', bloque:'Abridor Situacional', acciones:'Open', resultado:'LOGRADO', xp:10, notas:'Estuve nervioso, quizás porque había subido bastante las escaleras. Traté de controlarme.'},
+    {id:UI.uid(), fecha:'2026-07-03', contexto:'Bus universidad. Single Set. 5/10', bloque:'Abridor Situacional', acciones:'Open', resultado:'LOGRADO', xp:10, notas:'Estuve muy tranquilo. Pensé que era más simpática, pero igual abrí bien y respondió muy bien.'},
+    {id:UI.uid(), fecha:'2026-07-03', contexto:'DollarCity, Mall. Two Set, Daniela. (7.25/10)', bloque:'Abridor Situacional', acciones:'Open (text), Hook Point, Cualificación, Cita', resultado:'LOGRADO, CON CRECES', xp:140, notas:"Me fue muy bien. Estuve non needy, non reactive, playful teases, kino's leves."},
+    {id:UI.uid(), fecha:'2026-07-06', contexto:'Bus Universidad. Single Set. (4.5/10)', bloque:'Abridor Situacional', acciones:'Opener', resultado:'NO LOGRADO', xp:10, notas:'Ni me escuchó creo JAJAJA. Eso sí, no me movió y no me afectó en lo absoluto.'},
+    {id:UI.uid(), fecha:'2026-07-09', contexto:'Bus Universidad. Single Set. (3.5/10)', bloque:'Abridor Situacional', acciones:'Opener', resultado:'LOGRADO', xp:10, notas:'Fue un poquito raro, no me afectó. Fue un opener de opinión, no contextual.'},
+    {id:UI.uid(), fecha:'2026-07-10', contexto:'Óvalo Universidad. Two-Set. (6/10)', bloque:'Abridor Situacional', acciones:'Opener', resultado:'LOGRADO', xp:10, notas:'Bien, interacción corta. El opener fue una broma de la pista.'},
+    {id:UI.uid(), fecha:'2026-07-14', contexto:'Av. Balta y México. Single Set. (4.5/10)', bloque:'Abridor Situacional', acciones:'Opener', resultado:'LOGRADO', xp:10, notas:'Tuve la valentía de acercarme de todas formas. Me respondió bien, y yo estuve tranquilo.'},
+    {id:UI.uid(), fecha:'2026-07-16', contexto:'Ascensor Universidad. Single Set. (5.5/10)', bloque:'Abridor Situacional', acciones:'Opener', resultado:'LOGRADO', xp:10, notas:'Le dije que el botón estaba roto, en tono irónico. Se rio con nerviosismo y yo estuve confiado.'}
+  ], Venusian.renderStats, '📄', null);
+
+  DataTable.register('lifeos:trabajo:tareas','table-trabajo-tareas', [
+    {key:'tarea', label:'Proyecto / Tarea', type:'text'}, {key:'estado', label:'Estado', type:'select', options:['Pendiente','En progreso','Bloqueado','Completado']},
+    {key:'prioridad', label:'Prioridad', type:'select', options:['Baja','Media','Alta']}, {key:'fecha', label:'Fecha límite', type:'date'}, {key:'notas', label:'Notas', type:'text'}
+  ], 'Aún no has agregado tareas de trabajo.');
+  Checklist.register('lifeos:trabajo:goals','trabajo-goals-list','trabajo-goals-input','Agrega tus objetivos laborales.');
+
+  DataTable.register('lifeos:french:vocab','table-french-vocab', [
+    {key:'palabra', label:'Palabra', type:'text'}, {key:'traduccion', label:'Traducción', type:'text'}, {key:'ejemplo', label:'Ejemplo de uso', type:'text'}, {key:'dominada', label:'Dominada', type:'checkbox'}
+  ], 'Aún no has agregado vocabulario.');
+  NoteList.register('lifeos:french:grammar','notelist-french-grammar','Agrega notas de gramática por tema.');
+  DataTable.register('lifeos:french:resources','table-french-resources', [
+    {key:'recurso', label:'Recurso', type:'text'}, {key:'tipo', label:'Tipo', type:'select', options:['Curso','Artículo','Video','Podcast','App']}, {key:'enlace', label:'Enlace', type:'link'}
+  ], 'Aún no has agregado recursos.');
+
+  DataTable.register('lifeos:boxing:drills','table-boxing-drills', [
+    {key:'drill', label:'Drill', type:'text'}, {key:'categoria', label:'Categoría', type:'select', options:['Footwork','Combos','Defensa','Acondicionamiento']},
+    {key:'descripcion', label:'Descripción', type:'text'}, {key:'duracion', label:'Duración / Reps', type:'text'}, {key:'nivel', label:'Nivel', type:'select', options:['Principiante','Intermedio','Avanzado']}, {key:'realizado', label:'Realizado', type:'checkbox'}
+  ], 'Aún no has agregado drills.');
+  DataTable.register('lifeos:boxing:weekly','table-boxing-weekly', [
+    {key:'dia', label:'Día', type:'text'}, {key:'sesion', label:'Tipo de sesión', type:'text'}, {key:'notas', label:'Notas', type:'text'}
+  ], '', [
+    {id:UI.uid(), dia:'Lunes', sesion:'', notas:''}, {id:UI.uid(), dia:'Martes', sesion:'', notas:''}, {id:UI.uid(), dia:'Miércoles', sesion:'', notas:''},
+    {id:UI.uid(), dia:'Jueves', sesion:'', notas:''}, {id:UI.uid(), dia:'Viernes', sesion:'', notas:''}, {id:UI.uid(), dia:'Sábado', sesion:'', notas:''}, {id:UI.uid(), dia:'Domingo', sesion:'', notas:''}
+  ]);
+
+  DataTable.register('lifeos:piano:exercises','table-piano-exercises', [
+    {key:'ejercicio', label:'Ejercicio', type:'text'}, {key:'frecuencia', label:'Frecuencia', type:'text'}, {key:'realizado', label:'Realizado', type:'checkbox'}
+  ], 'Aún no has agregado ejercicios.');
+  DataTable.register('lifeos:piano:songs','table-piano-songs', [
+    {key:'cancion', label:'Canción', type:'text'}, {key:'artista', label:'Artista', type:'text'}, {key:'dificultad', label:'Dificultad', type:'select', options:['Fácil','Media','Difícil']},
+    {key:'estado', label:'Estado', type:'select', options:['Por aprender','En progreso','Dominada']}, {key:'enlace', label:'Enlace', type:'link'}
+  ], 'Aún no has agregado canciones.');
+
+  DataTable.register('lifeos:finance:income','table-finance-income', [
+    {key:'fuente', label:'Fuente', type:'text'}, {key:'monto', label:'Monto', type:'number'}, {key:'fecha', label:'Fecha', type:'date'}, {key:'categoria', label:'Categoría', type:'select', options:['Sueldo','Freelance','Negocio','Inversión','Otro']}
+  ], 'Aún no has agregado ingresos.', [], Finance.renderSummary);
+  DataTable.register('lifeos:finance:expenses','table-finance-expenses', [
+    {key:'descripcion', label:'Descripción', type:'text'}, {key:'monto', label:'Monto', type:'number'}, {key:'categoria', label:'Categoría', type:'select', options:['Comida','Transporte','Ocio','Fijos','Salud','Otro']},
+    {key:'fecha', label:'Fecha', type:'date'}, {key:'metodo', label:'Método de pago', type:'select', options:['Efectivo','Tarjeta','Transferencia','Otro']}
+  ], 'Aún no has agregado gastos.', [], Finance.renderSummary);
+  DataTable.register('lifeos:finance:budget','table-finance-budget', [
+    {key:'categoria', label:'Categoría', type:'text'}, {key:'presupuestado', label:'Presupuestado', type:'number'}, {key:'gastado', label:'Gastado real', type:'number'}
+  ], 'Aún no has definido un presupuesto.', [], Finance.renderBudgetBars);
+
+  DataTable.register('lifeos:analisis','table-analisis', [
+    {key:'titulo', label:'Título', type:'text'}, {key:'fecha', label:'Fecha', type:'date'}
+  ], 'Aún no has agregado revisiones.', [
+    {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-05-31'}, {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-05-31'},
+    {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-06-07'}, {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-06-14'},
+    {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-06-21'}, {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-06-28'},
+    {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-07-05'}, {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-07-12'},
+    {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-07-19'}, {id:UI.uid(), titulo:'Análisis y Optimización', fecha:'2026-07-26'}
+  ], null, '📄', () => 'tpl_revision');
+
+  DataTable.register('lifeos:segundocerebro:items','table-secondbrain-items', [
+    {key:'titulo', label:'Título', type:'text'}, {key:'tipo', label:'Tipo', type:'select', options:['Artículo','Video','Libro','Idea suelta']}, {key:'enlace', label:'Enlace', type:'link'},
+    {key:'etiquetas', label:'Etiquetas', type:'text'}, {key:'estado', label:'Estado', type:'select', options:['Por revisar','Revisado','Archivado']}, {key:'notas', label:'Notas', type:'text'}
+  ], 'Aún no has guardado nada aquí.');
+  const scDraft = Store.get('lifeos:segundocerebro:draft',''); if (scDraft) { const qc = document.getElementById('quick-capture-input'); qc.value = scDraft; UI.autogrow(qc); }
+
+  CustomPages.renderAll();
+
+  Overview.render();
+  if (!Store.isAvailable()) document.getElementById('storage-banner').style.display = 'flex';
+});
+
+})();
+</script>
+</body>
+</html>
